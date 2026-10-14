@@ -1,0 +1,18 @@
+# .NET derleme çıktıları
+bin/
+obj/
+.vs/
+*.user
+.dotnet-cli/
+
+# Python / PyInstaller çıktıları
+build/
+dist/
+__pycache__/
+*.pyc
+
+# Büyük binary / arşiv dosyaları (GitHub Releases'e yükleyin)
+*.exe
+*.zip
+*.pkg
+*.pyz

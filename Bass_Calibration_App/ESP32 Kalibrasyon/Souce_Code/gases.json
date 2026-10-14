@@ -1,0 +1,490 @@
+﻿[
+  {
+    "Name": "Air",
+    "ThermalConductivity": 0.24,
+    "Density": 1.293,
+    "SpecificGravity": 1.0,
+    "MolarMass": 0.02897,
+    "Id": 1
+  },
+  {
+    "Name": "Methane",
+    "ThermalConductivity": 0.5318,
+    "Density": 0.717,
+    "SpecificGravity": 0.765,
+    "MolarMass": 0.01604,
+    "Id": 10
+  },
+  {
+    "Name": "Xenon",
+    "ThermalConductivity": 0.0379,
+    "Density": 5.851,
+    "SpecificGravity": 1.386,
+    "MolarMass": 0.1313,
+    "Id": 58
+  },
+  {
+    "Name": "Natural Gas",
+    "ThermalConductivity": 0.5318,
+    "Density": 0.715,
+    "SpecificGravity": 0.7147,
+    "MolarMass": 0.0182,
+    "Id": 2
+  },
+  {
+    "Name": "BioGas",
+    "ThermalConductivity": 0.417,
+    "Density": 1.152,
+    "SpecificGravity": 0.721,
+    "MolarMass": 0.021,
+    "Id": 3
+  },
+  {
+    "Name": "BoronTribromide",
+    "ThermalConductivity": 0.0647,
+    "Density": 11.18,
+    "SpecificGravity": 0.38,
+    "MolarMass": 0.25052,
+    "Id": 4
+  },
+  {
+    "Name": "BoronTrichloride",
+    "ThermalConductivity": 0.1217,
+    "Density": 5.227,
+    "SpecificGravity": 0.444,
+    "MolarMass": 0.11717,
+    "Id": 5
+  },
+  {
+    "Name": "BoronTrifluoride",
+    "ThermalConductivity": 0.1779,
+    "Density": 3.025,
+    "SpecificGravity": 0.58,
+    "MolarMass": 0.06781,
+    "Id": 6
+  },
+  {
+    "Name": "Borane",
+    "ThermalConductivity": 0.502,
+    "Density": 1.235,
+    "SpecificGravity": 0.4384,
+    "MolarMass": 0.01384,
+    "Id": 7
+  },
+  {
+    "Name": "CarbonTetrachloride",
+    "ThermalConductivity": 0.1297,
+    "Density": 6.86,
+    "SpecificGravity": 0.345,
+    "MolarMass": 0.15382,
+    "Id": 8
+  },
+  {
+    "Name": "CarbonTetrafluoride",
+    "ThermalConductivity": 0.1659,
+    "Density": 3.926,
+    "SpecificGravity": 0.441,
+    "MolarMass": 0.088,
+    "Id": 9
+  },
+  {
+    "Name": "Ethylene",
+    "ThermalConductivity": 0.3658,
+    "Density": 1.261,
+    "SpecificGravity": 0.62,
+    "MolarMass": 0.02805,
+    "Id": 11
+  },
+  {
+    "Name": "Ethane",
+    "ThermalConductivity": 0.4241,
+    "Density": 1.357,
+    "SpecificGravity": 0.491,
+    "MolarMass": 0.03007,
+    "Id": 12
+  },
+  {
+    "Name": "Allylene",
+    "ThermalConductivity": 0.3633,
+    "Density": 1.787,
+    "SpecificGravity": 0.43,
+    "MolarMass": 0.04006,
+    "Id": 13
+  },
+  {
+    "Name": "Propylene",
+    "ThermalConductivity": 0.3659,
+    "Density": 1.875,
+    "SpecificGravity": 0.402,
+    "MolarMass": 0.04208,
+    "Id": 14
+  },
+  {
+    "Name": "Propane",
+    "ThermalConductivity": 0.399,
+    "Density": 2.008,
+    "SpecificGravity": 0.344,
+    "MolarMass": 0.0441,
+    "Id": 15
+  },
+  {
+    "Name": "Butyne",
+    "ThermalConductivity": 0.3515,
+    "Density": 2.413,
+    "SpecificGravity": 0.3201,
+    "MolarMass": 0.05409,
+    "Id": 16
+  },
+  {
+    "Name": "Butene",
+    "ThermalConductivity": 0.3723,
+    "Density": 2.503,
+    "SpecificGravity": 0.295,
+    "MolarMass": 0.05611,
+    "Id": 17
+  },
+  {
+    "Name": "Butane",
+    "ThermalConductivity": 0.413,
+    "Density": 2.593,
+    "SpecificGravity": 0.258,
+    "MolarMass": 0.05812,
+    "Id": 18
+  },
+  {
+    "Name": "Pentane",
+    "ThermalConductivity": 0.3916,
+    "Density": 3.222,
+    "SpecificGravity": 0.21,
+    "MolarMass": 0.07215,
+    "Id": 19
+  },
+  {
+    "Name": "Carbinol",
+    "ThermalConductivity": 0.3277,
+    "Density": 1.43,
+    "SpecificGravity": 0.58,
+    "MolarMass": 0.03204,
+    "Id": 20
+  },
+  {
+    "Name": "Ethanol",
+    "ThermalConductivity": 0.3398,
+    "Density": 2.057,
+    "SpecificGravity": 0.395,
+    "MolarMass": 0.04607,
+    "Id": 21
+  },
+  {
+    "Name": "Trichloroethane",
+    "ThermalConductivity": 0.1654,
+    "Density": 5.95,
+    "SpecificGravity": 0.2763,
+    "MolarMass": 0.13341,
+    "Id": 22
+  },
+  {
+    "Name": "CarbonMonoxide",
+    "ThermalConductivity": 0.2488,
+    "Density": 1.25,
+    "SpecificGravity": 0.997,
+    "MolarMass": 0.02801,
+    "Id": 23
+  },
+  {
+    "Name": "CarbonDioxide",
+    "ThermalConductivity": 0.2017,
+    "Density": 1.977,
+    "SpecificGravity": 0.741,
+    "MolarMass": 0.04401,
+    "Id": 24
+  },
+  {
+    "Name": "Cyanide",
+    "ThermalConductivity": 0.2608,
+    "Density": 2.322,
+    "SpecificGravity": 0.45,
+    "MolarMass": 0.02703,
+    "Id": 25
+  },
+  {
+    "Name": "Chlorine",
+    "ThermalConductivity": 0.1145,
+    "Density": 3.214,
+    "SpecificGravity": 0.878,
+    "MolarMass": 0.07091,
+    "Id": 26
+  },
+  {
+    "Name": "Deuterium",
+    "ThermalConductivity": 1.7325,
+    "Density": 0.177,
+    "SpecificGravity": 0.997,
+    "MolarMass": 0.00403,
+    "Id": 27
+  },
+  {
+    "Name": "Fluoride",
+    "ThermalConductivity": 0.197,
+    "Density": 1.695,
+    "SpecificGravity": 0.926,
+    "MolarMass": 0.03799,
+    "Id": 28
+  },
+  {
+    "Name": "GermaniumTetrachloride",
+    "ThermalConductivity": 0.1072,
+    "Density": 9.574,
+    "SpecificGravity": 0.269,
+    "MolarMass": 0.2144,
+    "Id": 29
+  },
+  {
+    "Name": "Germane",
+    "ThermalConductivity": 0.1405,
+    "Density": 3.418,
+    "SpecificGravity": 0.57,
+    "MolarMass": 0.07663,
+    "Id": 30
+  },
+  {
+    "Name": "Hydrogen",
+    "ThermalConductivity": 3.4224,
+    "Density": 0.0899,
+    "SpecificGravity": 1.01,
+    "MolarMass": 0.002016,
+    "Id": 31
+  },
+  {
+    "Name": "HydrogenBromide",
+    "ThermalConductivity": 0.0861,
+    "Density": 3.645,
+    "SpecificGravity": 0.989,
+    "MolarMass": 0.08091,
+    "Id": 32
+  },
+  {
+    "Name": "HydrogenChloride",
+    "ThermalConductivity": 0.1911,
+    "Density": 1.639,
+    "SpecificGravity": 0.985,
+    "MolarMass": 0.03646,
+    "Id": 33
+  },
+  {
+    "Name": "HydrogenFluoride",
+    "ThermalConductivity": 0.3482,
+    "Density": 0.893,
+    "SpecificGravity": 1.0,
+    "MolarMass": 0.02001,
+    "Id": 34
+  },
+  {
+    "Name": "HydrogenIodide",
+    "ThermalConductivity": 0.0545,
+    "Density": 5.789,
+    "SpecificGravity": 0.955,
+    "MolarMass": 0.12791,
+    "Id": 35
+  },
+  {
+    "Name": "HydrogenSulfide",
+    "ThermalConductivity": 0.2278,
+    "Density": 1.539,
+    "SpecificGravity": 0.852,
+    "MolarMass": 0.03408,
+    "Id": 36
+  },
+  {
+    "Name": "Helium",
+    "ThermalConductivity": 1.2418,
+    "Density": 0.178,
+    "SpecificGravity": 1.389,
+    "MolarMass": 0.004,
+    "Id": 37
+  },
+  {
+    "Name": "Krypton",
+    "ThermalConductivity": 0.0593,
+    "Density": 3.708,
+    "SpecificGravity": 1.385,
+    "MolarMass": 0.0838,
+    "Id": 38
+  },
+  {
+    "Name": "Neon",
+    "ThermalConductivity": 0.2464,
+    "Density": 0.902,
+    "SpecificGravity": 1.401,
+    "MolarMass": 0.02018,
+    "Id": 39
+  },
+  {
+    "Name": "Ammonia",
+    "ThermalConductivity": 0.5005,
+    "Density": 0.771,
+    "SpecificGravity": 0.788,
+    "MolarMass": 0.01703,
+    "Id": 40
+  },
+  {
+    "Name": "NitricOxide",
+    "ThermalConductivity": 0.2378,
+    "Density": 1.339,
+    "SpecificGravity": 0.997,
+    "MolarMass": 0.03001,
+    "Id": 41
+  },
+  {
+    "Name": "NitrogenDioxide",
+    "ThermalConductivity": 0.1923,
+    "Density": 2.052,
+    "SpecificGravity": 0.76,
+    "MolarMass": 0.04601,
+    "Id": 42
+  },
+  {
+    "Name": "NitrousOxide",
+    "ThermalConductivity": 0.2098,
+    "Density": 1.964,
+    "SpecificGravity": 0.754,
+    "MolarMass": 0.04401,
+    "Id": 43
+  },
+  {
+    "Name": "Oxygen",
+    "ThermalConductivity": 0.2196,
+    "Density": 1.429,
+    "SpecificGravity": 0.99,
+    "MolarMass": 0.032,
+    "Id": 44
+  },
+  {
+    "Name": "PhosphorusTrichloride",
+    "ThermalConductivity": 0.1247,
+    "Density": 6.127,
+    "SpecificGravity": 0.36,
+    "MolarMass": 0.13733,
+    "Id": 45
+  },
+  {
+    "Name": "Phosphorane",
+    "ThermalConductivity": 0.261,
+    "Density": 1.517,
+    "SpecificGravity": 0.785,
+    "MolarMass": 0.035,
+    "Id": 46
+  },
+  {
+    "Name": "PhosphorusPentafluori.",
+    "ThermalConductivity": 0.1611,
+    "Density": 5.62,
+    "SpecificGravity": 0.347,
+    "MolarMass": 0.16996,
+    "Id": 47
+  },
+  {
+    "Name": "PhosphorusOxychloride",
+    "ThermalConductivity": 0.1324,
+    "Density": 6.845,
+    "SpecificGravity": 0.3,
+    "MolarMass": 0.15333,
+    "Id": 48
+  },
+  {
+    "Name": "SiliconTetrachloride",
+    "ThermalConductivity": 0.127,
+    "Density": 7.579,
+    "SpecificGravity": 0.311,
+    "MolarMass": 0.1699,
+    "Id": 49
+  },
+  {
+    "Name": "SiliconFluoride",
+    "ThermalConductivity": 0.1692,
+    "Density": 4.648,
+    "SpecificGravity": 0.396,
+    "MolarMass": 0.10408,
+    "Id": 50
+  },
+  {
+    "Name": "Silane",
+    "ThermalConductivity": 0.3189,
+    "Density": 1.44,
+    "SpecificGravity": 0.626,
+    "MolarMass": 0.03212,
+    "Id": 51
+  },
+  {
+    "Name": "Dichlorosilane",
+    "ThermalConductivity": 0.1472,
+    "Density": 4.506,
+    "SpecificGravity": 0.443,
+    "MolarMass": 101.01,
+    "Id": 52
+  },
+  {
+    "Name": "Trichlorosilane",
+    "ThermalConductivity": 0.1332,
+    "Density": 6.038,
+    "SpecificGravity": 0.33,
+    "MolarMass": 135.45,
+    "Id": 53
+  },
+  {
+    "Name": "SulfurHexafluoride",
+    "ThermalConductivity": 0.1588,
+    "Density": 6.516,
+    "SpecificGravity": 0.271,
+    "MolarMass": 146.06,
+    "Id": 54
+  },
+  {
+    "Name": "SulfurDioxide",
+    "ThermalConductivity": 0.1489,
+    "Density": 2.858,
+    "SpecificGravity": 0.729,
+    "MolarMass": 64.07,
+    "Id": 55
+  },
+  {
+    "Name": "TitaniumTetrachloride",
+    "ThermalConductivity": 0.1572,
+    "Density": 8.47,
+    "SpecificGravity": 0.297,
+    "MolarMass": 189.68,
+    "Id": 56
+  },
+  {
+    "Name": "TungstenHexafluoride",
+    "ThermalConductivity": 0.0956,
+    "Density": 13.28,
+    "SpecificGravity": 0.227,
+    "MolarMass": 297.83,
+    "Id": 57
+  },
+  {
+    "Name": "Xenon",
+    "ThermalConductivity": 0.0379,
+    "Density": 5.851,
+    "SpecificGravity": 1.386,
+    "MolarMass": 131.29,
+    "Id": 58
+  },
+  {
+    "Name": "Argon",
+    "ThermalConductivity": 0.1244,
+    "Density": 1.782,
+    "SpecificGravity": 1.39,
+    "MolarMass": 0.039948,
+    "Id": 59
+  },
+  {
+    "Name": "Mercury",
+    "ThermalConductivity": 0.0248,
+    "Density": 8.95,
+    "SpecificGravity": 1.443,
+    "MolarMass": 0.20059,
+    "Id": 60
+  }
+]
