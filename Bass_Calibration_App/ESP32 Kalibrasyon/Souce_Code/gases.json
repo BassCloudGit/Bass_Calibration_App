@@ -21,7 +21,7 @@
     "Density": 5.851,
     "SpecificGravity": 1.386,
     "MolarMass": 0.1313,
-    "Id": 58
+    "Id": 60
   },
   {
     "Name": "Natural Gas",
@@ -328,12 +328,28 @@
     "Id": 40
   },
   {
+    "Name": "Nitrogen",
+    "ThermalConductivity": 0.2485,
+    "Density": 1.25,
+    "SpecificGravity": 1.0,
+    "MolarMass": 0.028013,
+    "Id": 41
+  },
+  {
+    "Name": "N2 70% / CO2 30%",
+    "ThermalConductivity": 0.2296,
+    "Density": 1.4681,
+    "SpecificGravity": 0.9051,
+    "MolarMass": 0.032812,
+    "Id": 42
+  },
+  {
     "Name": "NitricOxide",
     "ThermalConductivity": 0.2378,
     "Density": 1.339,
     "SpecificGravity": 0.997,
     "MolarMass": 0.03001,
-    "Id": 41
+    "Id": 43
   },
   {
     "Name": "NitrogenDioxide",
@@ -341,7 +357,7 @@
     "Density": 2.052,
     "SpecificGravity": 0.76,
     "MolarMass": 0.04601,
-    "Id": 42
+    "Id": 44
   },
   {
     "Name": "NitrousOxide",
@@ -349,7 +365,7 @@
     "Density": 1.964,
     "SpecificGravity": 0.754,
     "MolarMass": 0.04401,
-    "Id": 43
+    "Id": 45
   },
   {
     "Name": "Oxygen",
@@ -357,7 +373,7 @@
     "Density": 1.429,
     "SpecificGravity": 0.99,
     "MolarMass": 0.032,
-    "Id": 44
+    "Id": 46
   },
   {
     "Name": "PhosphorusTrichloride",
@@ -365,7 +381,7 @@
     "Density": 6.127,
     "SpecificGravity": 0.36,
     "MolarMass": 0.13733,
-    "Id": 45
+    "Id": 47
   },
   {
     "Name": "Phosphorane",
@@ -373,7 +389,7 @@
     "Density": 1.517,
     "SpecificGravity": 0.785,
     "MolarMass": 0.035,
-    "Id": 46
+    "Id": 48
   },
   {
     "Name": "PhosphorusPentafluori.",
@@ -381,7 +397,7 @@
     "Density": 5.62,
     "SpecificGravity": 0.347,
     "MolarMass": 0.16996,
-    "Id": 47
+    "Id": 49
   },
   {
     "Name": "PhosphorusOxychloride",
@@ -389,7 +405,7 @@
     "Density": 6.845,
     "SpecificGravity": 0.3,
     "MolarMass": 0.15333,
-    "Id": 48
+    "Id": 50
   },
   {
     "Name": "SiliconTetrachloride",
@@ -397,7 +413,7 @@
     "Density": 7.579,
     "SpecificGravity": 0.311,
     "MolarMass": 0.1699,
-    "Id": 49
+    "Id": 51
   },
   {
     "Name": "SiliconFluoride",
@@ -405,7 +421,7 @@
     "Density": 4.648,
     "SpecificGravity": 0.396,
     "MolarMass": 0.10408,
-    "Id": 50
+    "Id": 52
   },
   {
     "Name": "Silane",
@@ -413,7 +429,7 @@
     "Density": 1.44,
     "SpecificGravity": 0.626,
     "MolarMass": 0.03212,
-    "Id": 51
+    "Id": 53
   },
   {
     "Name": "Dichlorosilane",
@@ -421,7 +437,7 @@
     "Density": 4.506,
     "SpecificGravity": 0.443,
     "MolarMass": 101.01,
-    "Id": 52
+    "Id": 54
   },
   {
     "Name": "Trichlorosilane",
@@ -429,7 +445,7 @@
     "Density": 6.038,
     "SpecificGravity": 0.33,
     "MolarMass": 135.45,
-    "Id": 53
+    "Id": 55
   },
   {
     "Name": "SulfurHexafluoride",
@@ -437,7 +453,7 @@
     "Density": 6.516,
     "SpecificGravity": 0.271,
     "MolarMass": 146.06,
-    "Id": 54
+    "Id": 56
   },
   {
     "Name": "SulfurDioxide",
@@ -445,7 +461,7 @@
     "Density": 2.858,
     "SpecificGravity": 0.729,
     "MolarMass": 64.07,
-    "Id": 55
+    "Id": 57
   },
   {
     "Name": "TitaniumTetrachloride",
@@ -453,7 +469,7 @@
     "Density": 8.47,
     "SpecificGravity": 0.297,
     "MolarMass": 189.68,
-    "Id": 56
+    "Id": 58
   },
   {
     "Name": "TungstenHexafluoride",
@@ -461,7 +477,7 @@
     "Density": 13.28,
     "SpecificGravity": 0.227,
     "MolarMass": 297.83,
-    "Id": 57
+    "Id": 59
   },
   {
     "Name": "Xenon",
@@ -469,7 +485,7 @@
     "Density": 5.851,
     "SpecificGravity": 1.386,
     "MolarMass": 131.29,
-    "Id": 58
+    "Id": 60
   },
   {
     "Name": "Argon",
@@ -477,7 +493,7 @@
     "Density": 1.782,
     "SpecificGravity": 1.39,
     "MolarMass": 0.039948,
-    "Id": 59
+    "Id": 61
   },
   {
     "Name": "Mercury",
@@ -485,6 +501,6 @@
     "Density": 8.95,
     "SpecificGravity": 1.443,
     "MolarMass": 0.20059,
-    "Id": 60
+    "Id": 62
   }
 ]

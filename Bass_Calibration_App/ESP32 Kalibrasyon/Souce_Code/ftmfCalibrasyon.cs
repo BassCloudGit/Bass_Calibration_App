@@ -307,6 +307,18 @@ namespace Bass_Calibration_App
             }
         }
 
+        // Kayıtlı projedeki gazı önce adıyla bul; gaz ID'leri değişmiş olabilir.
+        private Gas FindSavedGas(int? id, string name)
+        {
+            if (gases == null) return null;
+            if (!string.IsNullOrEmpty(name))
+            {
+                var byName = gases.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+                if (byName != null) return byName;
+            }
+            return id.HasValue ? gases.FirstOrDefault(x => x.Id == id.Value) : null;
+        }
+
         // ==========================
         // Connection
         // ==========================
@@ -1852,11 +1864,8 @@ namespace Bass_Calibration_App
                 s.Done = s.X.Count >= 5 && s.Y.Count >= 5;
             }
 
-            if (p.SelectedGasId.HasValue && gases != null)
-            {
-                var gg = gases.FirstOrDefault(x => x.Id == p.SelectedGasId.Value);
-                if (gg != null) gasTypeCombo.SelectedItem = gg;
-            }
+            var gg = FindSavedGas(p.SelectedGasId, p.SelectedGasName);
+            if (gg != null) gasTypeCombo.SelectedItem = gg;
 
             UpdateDirectionComboUI();
             directionCombo.SelectedIndex = 0;
@@ -1880,11 +1889,8 @@ namespace Bass_Calibration_App
             coeffK1 = p.K1; coeffK2 = p.K2;
             _singleVSplit = p.VSplit > 0 ? p.VSplit : DefaultSingleSplit;
 
-            if (p.SelectedGasId.HasValue && gases != null)
-            {
-                var gg = gases.FirstOrDefault(x => x.Id == p.SelectedGasId.Value);
-                if (gg != null) gasTypeCombo.SelectedItem = gg;
-            }
+            var gg = FindSavedGas(p.SelectedGasId, p.SelectedGasName);
+            if (gg != null) gasTypeCombo.SelectedItem = gg;
 
             PlotFromCurrentTextboxesOnly();
         }
@@ -1916,11 +1922,8 @@ namespace Bass_Calibration_App
             _posCalDone = xListPos.Count >= 5 && yListPos.Count >= 5;
             _negCalDone = xListNeg.Count >= 5 && yListNeg.Count >= 5;
 
-            if (p.SelectedGasId.HasValue && gases != null)
-            {
-                var gg = gases.FirstOrDefault(x => x.Id == p.SelectedGasId.Value);
-                if (gg != null) gasTypeCombo.SelectedItem = gg;
-            }
+            var gg = FindSavedGas(p.SelectedGasId, p.SelectedGasName);
+            if (gg != null) gasTypeCombo.SelectedItem = gg;
 
             // show POS by default if exists else NEG
             if (_posCalDone)
