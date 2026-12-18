@@ -63,7 +63,7 @@
             connectionButton.Name = "connectionButton";
             connectionButton.Size = new Size(187, 45);
             connectionButton.TabIndex = 17;
-            connectionButton.Text = "Connect";
+            connectionButton.Text = "Bağlan";
             connectionButton.UseVisualStyleBackColor = true;
             connectionButton.Click += connectionButton_Click;
             // 
@@ -152,7 +152,7 @@
             label3.Name = "label3";
             label3.Size = new Size(103, 25);
             label3.TabIndex = 26;
-            label3.Text = "BAUDRATE";
+            label3.Text = "BAUD HIZI";
             // 
             // label4
             // 
@@ -163,7 +163,7 @@
             label4.Name = "label4";
             label4.Size = new Size(71, 25);
             label4.TabIndex = 27;
-            label4.Text = "PARİTY";
+            label4.Text = "PARİTE";
             // 
             // label5
             // 
@@ -174,7 +174,7 @@
             label5.Name = "label5";
             label5.Size = new Size(97, 25);
             label5.TabIndex = 28;
-            label5.Text = "STOP BITS";
+            label5.Text = "DURMA BİTİ";
             // 
             // cancelButton
             // 
@@ -182,7 +182,7 @@
             cancelButton.Name = "cancelButton";
             cancelButton.Size = new Size(187, 45);
             cancelButton.TabIndex = 29;
-            cancelButton.Text = "Cancel";
+            cancelButton.Text = "İptal";
             cancelButton.UseVisualStyleBackColor = true;
             cancelButton.Click += cancelButton_Click;
             // 
@@ -195,7 +195,7 @@
             label6.Name = "label6";
             label6.Size = new Size(145, 25);
             label6.TabIndex = 30;
-            label6.Text = "PROJECT NAME";
+            label6.Text = "PROJE ADI";
             // 
             // dataBits
             // 
@@ -206,7 +206,7 @@
             dataBits.Name = "dataBits";
             dataBits.Size = new Size(98, 25);
             dataBits.TabIndex = 32;
-            dataBits.Text = "DATA BITS";
+            dataBits.Text = "VERİ BİTİ";
             // 
             // dataBitsCombo
             // 
@@ -241,7 +241,7 @@
             Controls.Add(baudCombo);
             Controls.Add(portCombo);
             Name = "seriPortForm";
-            Text = "Connection Setup";
+            Text = "Bağlantı Ayarları";
             Load += seriPortForm_Load;
             ResumeLayout(false);
             PerformLayout();

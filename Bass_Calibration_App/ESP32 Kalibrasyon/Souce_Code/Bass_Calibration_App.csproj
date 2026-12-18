@@ -12,6 +12,11 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <ApplicationIcon>bass_instruments_logo.ico</ApplicationIcon>
+    <AssemblyName>Bass Calibration App</AssemblyName>
+    <RootNamespace>Bass_Calibration_App</RootNamespace>
+    <Product>Bass Calibration App</Product>
+    <AssemblyTitle>Bass Calibration App</AssemblyTitle>
+    <Company>Bass Instruments</Company>
   </PropertyGroup>
 
   <ItemGroup>
@@ -43,6 +48,18 @@
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <!-- ftmfCalibrasyon'un yardımcı kod dosyaları: tasarımcıda açılmasın (açılınca VS fazladan .resx üretip derlemeyi bozuyor) -->
+  <ItemGroup>
+    <Compile Update="ftmfCalibrasyon.Stability.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>ftmfCalibrasyon.cs</DependentUpon>
+    </Compile>
+    <Compile Update="ftmfCalibrasyon.Certificate.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>ftmfCalibrasyon.cs</DependentUpon>
     </Compile>
   </ItemGroup>
 

@@ -16,11 +16,105 @@ namespace Bass_Senses_Monitora
         private readonly ftmfCalibrasyon? _ftmfCalibrasyon;
         private readonly Action<bool>? _onConnectionChanged;
         public string projectName => projectNameBox.Text.Trim();
+        public string serialNumber => serialNumberBox.Text.Trim();
+
+        /// <summary>Kayıtlı bir proje açıldığında proje adı ve seri numarasını doldurur.</summary>
+        public void SetProjectInfo(string? project, string? serial)
+        {
+            if (!string.IsNullOrWhiteSpace(project)) projectNameBox.Text = project;
+            if (!string.IsNullOrWhiteSpace(serial)) serialNumberBox.Text = serial;
+        }
+
+        private bool _uiStyled;
+
+        /// <summary>Metin kutularını modern (yuvarlak) kutulara çevirir; kayıt önizlemesini başlatır.</summary>
+        private void StyleUi()
+        {
+            if (_uiStyled) return;
+            _uiStyled = true;
+
+            var font = new Font("Segoe UI", 10.5F);
+            foreach (var tb in new[] { projectNameBox, serialNumberBox })
+            {
+                var host = RoundedInputHost.Wrap(tb, font);
+                host.Inner.TextAlign = HorizontalAlignment.Left;
+                host.Height = comboPort.Height;   // açılır kutularla aynı yükseklik
+            }
+            projectNameBox.PlaceholderText = "Örn. ABSOGER";
+            serialNumberBox.PlaceholderText = "Örn. 240117";
+
+            SetConnectedUi(_serial.IsOpen);
+            UpdateSavePreview();
+        }
+
+        private void ProjectInfo_TextChanged(object? sender, EventArgs e) => UpdateSavePreview();
+
+        /// <summary>Girilen proje adı/seri numarasına göre kayıt adını canlı gösterir.</summary>
+        private void UpdateSavePreview()
+        {
+            if (SaveNaming.IsValid(projectName, serialNumber))
+            {
+                string folder = Path.Combine(SaveNaming.Safe(projectName), "SN" + SaveNaming.SerialCore(serialNumber));
+                savePreviewLabel.Text = $"Kayıt: …\\{folder}\\{SaveNaming.BaseName(projectName, serialNumber)}.xlsx / .calib.json / .png";
+                savePreviewLabel.ForeColor = Color.FromArgb(110, 125, 140);
+            }
+            else
+            {
+                savePreviewLabel.Text = "Kaydetmek için firma/proje adı ve seri numarası gereklidir.";
+                savePreviewLabel.ForeColor = Color.FromArgb(180, 120, 40);
+            }
+        }
+
+        /// <summary>Bağlantı durumuna göre durum satırını ve butonu günceller.</summary>
+        private void SetConnectedUi(bool connected)
+        {
+            if (connected)
+            {
+                statusLabel.Text = $"● Bağlı — {comboPort.Text} · {comboBaudrate.Text} baud";
+                statusLabel.ForeColor = Color.FromArgb(46, 160, 90);
+                connectionButton.Text = "Bağlantıyı Kes";
+                connectionButton.Glyph = '\uE711';
+                connectionButton.FillColor = Color.FromArgb(198, 52, 52);
+                connectionButton.HoverColor = Color.FromArgb(220, 70, 70);
+                connectionButton.PressedColor = Color.FromArgb(160, 40, 40);
+            }
+            else
+            {
+                statusLabel.Text = "● Bağlı değil";
+                statusLabel.ForeColor = Color.FromArgb(211, 47, 47);
+                connectionButton.Text = "Bağlan";
+                connectionButton.Glyph = '\uE71B';
+                connectionButton.FillColor = Color.FromArgb(29, 77, 109);
+                connectionButton.HoverColor = Color.FromArgb(48, 111, 152);
+                connectionButton.PressedColor = Color.FromArgb(22, 60, 86);
+            }
+
+            // seri port ayarları bağlıyken değiştirilemesin
+            foreach (Control c in new Control[] { comboPort, refreshPortsButton, comboBaudrate, comboDataBits, comboStopBits, comboParity })
+                c.Enabled = !connected;
+
+            connectionButton.Invalidate();
+        }
+
+        private void refreshPortsButton_Click(object? sender, EventArgs e) => FillPorts();
+
+        /// <summary>COM port listesini yeniler; mümkünse önceki seçimi korur.</summary>
+        private void FillPorts()
+        {
+            string? current = comboPort.SelectedItem?.ToString();
+            comboPort.Items.Clear();
+            comboPort.Items.AddRange(SerialPort.GetPortNames());
+            if (current != null && comboPort.Items.Contains(current))
+                comboPort.SelectedItem = current;
+            else if (comboPort.Items.Count > 0)
+                comboPort.SelectedIndex = 0;
+        }
 
         // Mevcut FTMF constructor'ı
         public connectionSettings(ftmfCalibrasyon owner)
         {
             InitializeComponent();
+            StyleUi();
             _ftmfCalibrasyon = owner;
             _onConnectionChanged = owner.SetConnectionState;
             _serial.ConnectionChanged += Serial_ConnectionChanged;
@@ -30,6 +124,7 @@ namespace Bass_Senses_Monitora
         public connectionSettings(Action<bool> onConnectionChanged)
         {
             InitializeComponent();
+            StyleUi();
             _onConnectionChanged = onConnectionChanged;
             _serial.ConnectionChanged += Serial_ConnectionChanged;
         }
@@ -39,14 +134,13 @@ namespace Bass_Senses_Monitora
             comboBaudrate.Items.AddRange(new object[] { "9600", "19200", "38400", "115200" });
             comboBaudrate.SelectedIndex = 0;
 
-            comboPort.Items.AddRange(SerialPort.GetPortNames());
-            if (comboPort.Items.Count > 0) comboPort.SelectedIndex = 0;
+            FillPorts();
 
-            comboParity.Items.AddRange(Enum.GetNames(typeof(Parity)));
-            comboParity.SelectedItem = "None";
+            comboParity.Items.AddRange(SerialLabels.ParityNames);
+            comboParity.SelectedItem = SerialLabels.ParityText(Parity.None);
 
-            comboStopBits.Items.AddRange(Enum.GetNames(typeof(StopBits)));
-            comboStopBits.SelectedItem = "One";
+            comboStopBits.Items.AddRange(SerialLabels.StopBitsNames);
+            comboStopBits.SelectedItem = SerialLabels.StopBitsText(StopBits.One);
 
             comboDataBits.Items.AddRange(new object[] { "8" });
             comboDataBits.SelectedItem = "8";
@@ -65,13 +159,12 @@ namespace Bass_Senses_Monitora
                     try
                     {
                         _serial.Close();
-                        connectionButton.Text = "Disconnected";
-                        connectionButton.BackColor = Color.Red;
+                        SetConnectedUi(false);
                         _onConnectionChanged?.Invoke(false);
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("Disconnect error:\n" + ex.Message, "Error",
+                        MessageBox.Show("Bağlantı kesme hatası:\n" + ex.Message, "Hata",
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     return;
@@ -82,14 +175,14 @@ namespace Bass_Senses_Monitora
                 if (string.IsNullOrWhiteSpace(portName) ||
                     !SerialPort.GetPortNames().Contains(portName))
                 {
-                    MessageBox.Show("Please select a valid port.");
+                    MessageBox.Show("Lütfen geçerli bir port seçin.");
                     return;
                 }
 
                 int baud = int.Parse(comboBaudrate.Text);
-                var parity = (Parity)Enum.Parse(typeof(Parity), comboParity.Text);
+                var parity = SerialLabels.ParseParity(comboParity.Text);
                 int dataBits = int.Parse(comboDataBits.Text);
-                var stopBits = (StopBits)Enum.Parse(typeof(StopBits), comboStopBits.Text);
+                var stopBits = SerialLabels.ParseStopBits(comboStopBits.Text);
 
                 // UI donmasını önlemek için Open()’ı arka planda dene
                 var openTask = Task.Run(() =>
@@ -104,9 +197,8 @@ namespace Bass_Senses_Monitora
                 {
                     // zaman aşımı: kapatmayı dene, durum bildir
                     try { _serial.Close(); } catch { }
-                    MessageBox.Show("Open port timed out (3s).");
-                    connectionButton.Text = "Disconnected";
-                    connectionButton.BackColor = Color.Red;
+                    MessageBox.Show("Port açma zaman aşımına uğradı (3 sn).");
+                    SetConnectedUi(false);
                     _onConnectionChanged?.Invoke(false);
                     return;
                 }
@@ -115,32 +207,28 @@ namespace Bass_Senses_Monitora
                 await openTask;
 
                 // Başarılı
-                connectionButton.Text = "Connected";
-                connectionButton.BackColor = Color.Green;
+                SetConnectedUi(true);
                 _onConnectionChanged?.Invoke(true);
             }
             catch (UnauthorizedAccessException ex)
             {
-                MessageBox.Show("Port baka bir uygulamada kullanılıyor.\n" + ex.Message);
+                MessageBox.Show("Port başka bir uygulamada kullanılıyor.\n" + ex.Message);
                 try { _serial?.Close(); } catch { }
-                connectionButton.Text = "Disconnected";
-                connectionButton.BackColor = Color.Red;
+                SetConnectedUi(false);
                 _onConnectionChanged?.Invoke(false);
             }
             catch (System.IO.IOException ex)
             {
-                MessageBox.Show("Porta ulaşılamıyor. Bağlantıyı kontrol edin .\n" + ex.Message);
+                MessageBox.Show("Porta ulaşılamıyor. Bağlantıyı kontrol edin.\n" + ex.Message);
                 try { _serial?.Close(); } catch { }
-                connectionButton.Text = "Disconnected";
-                connectionButton.BackColor = Color.Red;
+                SetConnectedUi(false);
                 _onConnectionChanged?.Invoke(false);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Bilinmeyen bir hata oluştu :\n" + ex.Message);
+                MessageBox.Show("Bilinmeyen bir hata oluştu:\n" + ex.Message);
                 try { _serial?.Close(); } catch { }
-                connectionButton.Text = "Disconnected";
-                connectionButton.BackColor = Color.Red;
+                SetConnectedUi(false);
                 _onConnectionChanged?.Invoke(false);
             }
             finally
@@ -159,13 +247,11 @@ namespace Bass_Senses_Monitora
                 {
                     if (connected)
                     {
-                        connectionButton.Text = "Connected";
-                        connectionButton.BackColor = Color.Green;
+                        SetConnectedUi(true);
                     }
                     else
                     {
-                        connectionButton.Text = "Disconnected";
-                        connectionButton.BackColor = Color.Red;
+                        SetConnectedUi(false);
                     }
 
                     _onConnectionChanged?.Invoke(connected);

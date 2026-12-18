@@ -119,7 +119,7 @@ namespace Bass_Calibration_App
             btnFit.Name = "btnFit";
             btnFit.Size = new Size(268, 36);
             btnFit.TabIndex = 98;
-            btnFit.Text = "Polinom Fit";
+            btnFit.Text = "Polinom Uydur";
             btnFit.UseVisualStyleBackColor = false;
             // 
             // lblDurum
@@ -208,7 +208,7 @@ namespace Bass_Calibration_App
             lblColDP.Name = "lblColDP";
             lblColDP.Size = new Size(84, 20);
             lblColDP.TabIndex = 75;
-            lblColDP.Text = "Value";
+            lblColDP.Text = "Değer";
             // 
             // lblTitle
             // 

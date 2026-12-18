@@ -2,49 +2,23 @@
 {
     public partial class deviceSelection : Form
     {
-        private int borderSize = 2;
-
-
-
-
-
-        private Rectangle enterancePanelOriginalBounds;
-        private Rectangle buttonOriginalBounds;
-        private Size originalFormSize;
-
-        Dictionary<Control, Rectangle> originalControlBounds = new Dictionary<Control, Rectangle>();
+        private FormScaler? _scaler;
 
         public deviceSelection()
         {
             InitializeComponent();
-
-            enterancePanelOriginalBounds = enterencePanel.Bounds;
         }
 
         private void enterenceForm_Load(object sender, EventArgs e)
         {
-
-
-
-            // İlk boyutu burada al
-            originalFormSize = this.ClientSize;
-
-
-
+            // Pencere büyüdükçe her şey (kartlar, yazılar, logo) orantılı büyür; içerik ortada kalır.
+            _scaler = new FormScaler(this, contentPanel);
+            _scaler.Limit(pictureBox1, 1.4f);
+            _scaler.Apply();
+            ftmfCard.Focus();
         }
 
-        private void enterenceForm_Resize(object sender, EventArgs e)
-        {
-            float xRatio = (float)this.ClientSize.Width / originalFormSize.Width;
-            float yRatio = (float)this.ClientSize.Height / originalFormSize.Height;
-
-
-        }
-
-
-
-
-        private void ftmfButton_Click(object sender, EventArgs e)
+        private void ftmfButton_Click(object? sender, EventArgs e)
         {
             ftmfCalibrasyon ftmfCalibrasyonForm = new ftmfCalibrasyon();
             ftmfCalibrasyonForm.Show();
@@ -56,15 +30,13 @@
             Application.Exit(); // tüm uygulamayı kapat
         }
 
-        private void picoButton_Click(object sender, EventArgs e)
+        private void picoButton_Click(object? sender, EventArgs e)
         {
-          /*  var form = new WGAAKCalibrasyon();
-            form.FormClosed += (s, args) => this.Show();
-            form.Show();
-            this.Hide();*/
+            // PICO kalibrasyonu henüz hazır değil (kart "Yakında" olarak gösteriliyor).
+            /*  var form = new WGAAKCalibrasyon();
+              form.FormClosed += (s, args) => this.Show();
+              form.Show();
+              this.Hide();*/
         }
-
     }
 }
-
-

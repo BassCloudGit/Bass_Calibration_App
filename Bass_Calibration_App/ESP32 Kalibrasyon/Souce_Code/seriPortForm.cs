@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO.Ports;
+using Bass_Calibration_App.classes;
 
 namespace Bass_Calibration_App
 {
@@ -28,11 +29,11 @@ namespace Bass_Calibration_App
             baudCombo.Items.AddRange(new object[] { "9600", "19200", "38400", "115200" });
             baudCombo.SelectedIndex = 0;
 
-            parityCombo.Items.AddRange(Enum.GetNames(typeof(Parity)));
-            parityCombo.SelectedItem = "None";
+            parityCombo.Items.AddRange(SerialLabels.ParityNames);
+            parityCombo.SelectedItem = SerialLabels.ParityText(Parity.None);
 
-            stopBitsCombo.Items.AddRange(Enum.GetNames(typeof(StopBits)));
-            stopBitsCombo.SelectedItem = "One";
+            stopBitsCombo.Items.AddRange(SerialLabels.StopBitsNames);
+            stopBitsCombo.SelectedItem = SerialLabels.StopBitsText(StopBits.One);
 
             dataBitsCombo.Items.AddRange(new object[] { "7", "8" });
             dataBitsCombo.SelectedItem = "8";
@@ -45,12 +46,12 @@ namespace Bass_Calibration_App
             if (Serial == null || !Serial.IsOpen)
             {
                 connectionButton.BackColor = Color.Red;
-                connectionButton.Text = "Disconnected";
+                connectionButton.Text = "Bağlı Değil";
             }
             else
             {
                 connectionButton.BackColor = Color.Green;
-                connectionButton.Text = "Connected";
+                connectionButton.Text = "Bağlı";
             }
         }
 
@@ -63,12 +64,12 @@ namespace Bass_Calibration_App
                 try
                 {
                     Serial.Close();
-                    connectionButton.Text = "Disconnected";
+                    connectionButton.Text = "Bağlı Değil";
                     connectionButton.BackColor = Color.Red;
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Disconnection Error:\n" + ex.Message, "Error",
+                    MessageBox.Show("Bağlantı kesme hatası:\n" + ex.Message, "Hata",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 return;
@@ -90,9 +91,9 @@ namespace Bass_Calibration_App
                 Serial = new SerialPort(
                     portName,
                     int.Parse(baudCombo.Text),
-                    (Parity)Enum.Parse(typeof(Parity), parityCombo.Text),
+                    SerialLabels.ParseParity(parityCombo.Text),
                     int.Parse(dataBitsCombo.Text),
-                    (StopBits)Enum.Parse(typeof(StopBits), stopBitsCombo.Text)
+                    SerialLabels.ParseStopBits(stopBitsCombo.Text)
                 )
                 {
                     ReadTimeout = 1000,
@@ -109,7 +110,7 @@ namespace Bass_Calibration_App
                     try { Serial.Close(); } catch { }
                     Serial = new SerialPort(); // temizle
                     MessageBox.Show("Port açma zaman aşımına uğradı (3 sn).");
-                    connectionButton.Text = "Disconnected";
+                    connectionButton.Text = "Bağlı Değil";
                     connectionButton.BackColor = Color.Red;
                     return;
                 }
@@ -125,7 +126,7 @@ namespace Bass_Calibration_App
                     form.projectName = projectNameBox.Text.Trim();
                 }
 
-                connectionButton.Text = "Connected";
+                connectionButton.Text = "Bağlı";
                 connectionButton.BackColor = Color.Green;
             }
             catch (UnauthorizedAccessException ex)
@@ -157,12 +158,12 @@ namespace Bass_Calibration_App
             if (Serial == null || !Serial.IsOpen)
             {
                 targetButton.BackColor = Color.Red;
-                targetButton.Text = "Disconnected";
+                targetButton.Text = "Bağlı Değil";
             }
             else
             {
                 targetButton.BackColor = Color.Green;
-                targetButton.Text = "Connected";
+                targetButton.Text = "Bağlı";
             }
         }
 

@@ -78,6 +78,7 @@ namespace Bass_Calibration_App
 
         private Size originalFormSize;
         public string projectName;
+        public string serialNumber;
 
         private connectionSettings _connForm;
         private SerialSettings _serial;
@@ -88,9 +89,9 @@ namespace Bass_Calibration_App
         public ftmfCalibrasyon()
         {
             InitializeComponent();
+            // Load / FormClosed olayları Designer'da bağlı; burada tekrar bağlamak Load'u iki kez çalıştırıyordu.
 
-            this.Load += ftmfCalibrasyonForm_Load;
-            this.FormClosed += ftmfCalibrasyonForm_FormClosed;
+            menuFileReset.Click += menuFileReset_Click;
 
             singleDirection.CheckedChanged += singleDirection_CheckedChanged;
             bidirectional.CheckedChanged += bidirectional_CheckedChanged;
@@ -164,6 +165,9 @@ namespace Bass_Calibration_App
 
         public class CalibrationProjectThree
         {
+            public string? ProjectName { get; set; }
+            public string? SerialNumber { get; set; }
+            public DateTime? SavedAt { get; set; }
             public List<SensorProject> Sensors { get; set; } = new();
             public int? SelectedGasId { get; set; }
             public string SelectedGasName { get; set; }
@@ -172,6 +176,9 @@ namespace Bass_Calibration_App
         // --- Project save/load JSON models ---
         public class CalibrationProjectSingle
         {
+            public string? ProjectName { get; set; }
+            public string? SerialNumber { get; set; }
+            public DateTime? SavedAt { get; set; }
             public double VSplit { get; set; }
             public List<double> Voltages { get; set; } = new();
             public List<double> Velocities { get; set; } = new();
@@ -188,6 +195,9 @@ namespace Bass_Calibration_App
 
         public class CalibrationProjectBi
         {
+            public string? ProjectName { get; set; }
+            public string? SerialNumber { get; set; }
+            public DateTime? SavedAt { get; set; }
             public double VSplit { get; set; }
             public double? VSplitPos { get; set; }
             public double? VSplitNeg { get; set; }
@@ -224,7 +234,6 @@ namespace Bass_Calibration_App
         private void ftmfCalibrasyonForm_Load(object sender, EventArgs e)
         {
             gases = LoadGasList("gases.json");
-            gases = LoadGasList("gases.json");
             gasTypeCombo.DataSource = gases;
             gasTypeCombo.DisplayMember = "Name";
 
@@ -254,6 +263,12 @@ namespace Bass_Calibration_App
                 velocityBoxes[i].KeyDown += VelBox_KeyDown;
             }
 
+            SetupGasPicker();         // modern, aranabilir gaz seçici
+            SetupDirectionSelector(); // Pozitif/Negatif – Sensör 1/2/3 segment seçici
+            ApplyModernMenu();        // Dosya / Bağlan / Akış Aralığı menüsü
+            StyleValueInputs();       // modern giriş kutuları (ölçeklemeden önce)
+            SetupResponsiveLayout();
+
             originalFormSize = this.ClientSize;
 
             directionCombo.Visible = false;
@@ -261,13 +276,18 @@ namespace Bass_Calibration_App
             // === Direction combobox init ===
             directionCombo.DropDownStyle = ComboBoxStyle.DropDownList;
             directionCombo.Items.Clear();
-            directionCombo.Items.Add("Positive");
-            directionCombo.Items.Add("Negative");
+            directionCombo.Items.Add("Pozitif");
+            directionCombo.Items.Add("Negatif");
             directionCombo.SelectedIndex = 0;
             directionCombo.SelectedIndexChanged += directionCombo_SelectedIndexChanged;
 
 
             UpdateDirectionComboUI();
+
+            // Açılışta hiçbir mod seçili değilse kod çift yön gibi davranıyordu; varsayılan Tek Yönlü
+            if (!singleDirection.Checked && !bidirectional.Checked && !threeSensor.Checked)
+                singleDirection.Checked = true;
+            SetupStabilityCard();     // canlı ölçüm / kararlılık göstergesi (isteğe bağlı)
         }
 
         private List<Gas> LoadGasList(string filePath)
@@ -335,13 +355,11 @@ namespace Bass_Calibration_App
         {
             if (connected)
             {
-                imageButtonConnection.Image = Properties.Resources.Connected;
-                imageButtonConnection.Text = "Connected";
+                imageButtonConnection.Connected = true;
             }
             else
             {
-                imageButtonConnection.Image = Properties.Resources.Disconnected;
-                imageButtonConnection.Text = "Disconnected";
+                imageButtonConnection.Connected = false;
             }
         }
 
@@ -352,6 +370,9 @@ namespace Bass_Calibration_App
 
         private void VelBox_KeyDown(object sender, KeyEventArgs e)
         {
+            // canlı ölçüm açıksa Enter = "kararlı olunca al", Esc = iptal
+            if (TryHandleStabilityKey((TextBox)sender, e)) return;
+
             if (e.KeyCode != Keys.Enter) return;
 
             var aktifBox = (TextBox)sender;
@@ -384,6 +405,8 @@ namespace Bass_Calibration_App
 
             BeginInvoke(new Action(() =>
             {
+                if (TryHandleStabilitySample(voltageValue)) return;   // canlı ölçüm açıksa değer orada işlenir
+
                 if (aktifIndex >= 0 && aktifIndex < voltageBoxes.Length)
                     voltageBoxes[aktifIndex].Text = voltageValue.ToString("F4", CultureInfo.InvariantCulture);
             }));
@@ -393,6 +416,10 @@ namespace Bass_Calibration_App
         {
             try
             {
+                // parametre gönderimi gibi sorgu dışı komutlarda canlı ölçüm sorgularını kısa süre durdur
+                if (!command.StartsWith("query", StringComparison.Ordinal))
+                    PauseStabilityPolling();
+
                 if (_serial != null && _serial.IsOpen)
                     _serial.WriteLine(command);
                 else
@@ -410,9 +437,76 @@ namespace Bass_Calibration_App
         private void UpdateDirectionComboUI()
         {
             bool isSingle = singleDirection.Checked;
-            directionCombo.Visible = !isSingle;   // çift yön VE 3 sensör modunda görünür
+            directionCombo.Visible = !isSingle;   // çift yön VE ortalamalı (3 sensör) modunda görünür
             directionCombo.Enabled = !isSingle;
             RebuildDirectionCombo();
+            SyncDirectionSelector();
+        }
+
+        private SegmentedSelector? _dirSelector;
+        private string _dirDoneSignature = "";
+
+        /// <summary>
+        /// Pozitif/Negatif ve Sensör 1/2/3 seçimini segment seçici olarak gösterir.
+        /// Asıl veri hâlâ directionCombo'da (gizli); tüm mevcut kod ona bakmaya devam eder.
+        /// </summary>
+        private void SetupDirectionSelector()
+        {
+            if (_dirSelector != null || _gasPicker == null) return;
+
+            _dirSelector = new SegmentedSelector
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Size = new Size(330, _gasPicker.Height),
+                TabIndex = directionCombo.TabIndex,
+            };
+            _dirSelector.Location = new Point(_gasPicker.Left - 14 - _dirSelector.Width, _gasPicker.Top);
+            _dirSelector.IsDone = i => IsThreeSensorMode()
+                ? i >= 0 && i < _sensors.Length && _sensors[i].Done
+                : i == 0 ? _posCalDone : _negCalDone;
+            panel1.Controls.Add(_dirSelector);
+
+            // seçiciden -> gizli kutuya (mevcut SelectedIndexChanged mantığı aynen çalışır)
+            _dirSelector.SelectedIndexChanged += (s, e) =>
+            {
+                if (_dirSelector.SelectedIndex >= 0 && directionCombo.SelectedIndex != _dirSelector.SelectedIndex)
+                    directionCombo.SelectedIndex = _dirSelector.SelectedIndex;
+            };
+            // kod gizli kutuyu değiştirirse (proje açma vb.) -> seçiciye
+            directionCombo.SelectedIndexChanged += (s, e) => SyncDirectionSelector();
+
+            // kalibrasyon/yükleme/sıfırlama sonrası ✓ rozetlerini güncel tut
+            Application.Idle += DirSelector_Idle;
+            FormClosed += (s, e) => Application.Idle -= DirSelector_Idle;
+
+            SyncDirectionSelector();
+        }
+
+        private void DirSelector_Idle(object? sender, EventArgs e)
+        {
+            if (_dirSelector == null || !_dirSelector.Visible) return;
+            string sig = IsThreeSensorMode()
+                ? string.Concat(_sensors.Select(x => x.Done ? '1' : '0'))
+                : $"{(_posCalDone ? 1 : 0)}{(_negCalDone ? 1 : 0)}";
+            if (sig != _dirDoneSignature) { _dirDoneSignature = sig; _dirSelector.Invalidate(); }
+        }
+
+        private void SyncDirectionSelector()
+        {
+            if (_dirSelector == null) return;
+            directionCombo.Visible = false;      // eski kutu hep gizli; görünürlüğü seçici taşır
+            _dirSelector.Visible = !IsSingleMode();
+
+            bool three = IsThreeSensorMode();
+            _dirSelector.Caption = three ? "SENSÖR" : "YÖN";
+            var segs = directionCombo.Items.Cast<object>().Select(o => o.ToString() ?? "").Select(t =>
+                t.Equals("Pozitif", StringComparison.OrdinalIgnoreCase) ? new SegmentedSelector.Segment(t, '\uE72A')
+              : t.Equals("Negatif", StringComparison.OrdinalIgnoreCase) ? new SegmentedSelector.Segment(t, '\uE72B')
+              : new SegmentedSelector.Segment(t)).ToArray();
+            if (!segs.Select(x => x.Text).SequenceEqual(_dirSelector.Segments.Select(x => x.Text)))
+                _dirSelector.Segments = segs;
+            _dirSelector.SelectedIndex = directionCombo.SelectedIndex;
+            _dirSelector.Invalidate();
         }
 
         // directionCombo içeriğini moda göre doldurur:
@@ -434,8 +528,8 @@ namespace Bass_Calibration_App
             }
             else
             {
-                directionCombo.Items.Add("Positive");
-                directionCombo.Items.Add("Negative");
+                directionCombo.Items.Add("Pozitif");
+                directionCombo.Items.Add("Negatif");
             }
 
             if (directionCombo.Items.Count > 0)
@@ -470,6 +564,166 @@ namespace Bass_Calibration_App
         // Direction selection logic
         // ==========================
         private enum BiDirSide { Positive, Negative }
+
+        // ==========================
+        // Responsive yerleşim
+        // ==========================
+        private FormScaler? _scaler;
+
+        /// <summary>
+        /// Pencere büyüyüp küçüldüğünde tüm ekranı (kutular, butonlar, yazılar) orantılı ölçekler.
+        /// Değer panelinin içeriği yatayda ortalanır, grafik kalan alanı doldurur.
+        /// </summary>
+        private GasPicker? _gasPicker;
+
+        /// <summary>
+        /// Gaz seçimini modern GasPicker ile gösterir. Asıl veri hâlâ gasTypeCombo'da durur
+        /// (kayıt/yükleme/Excel kodu ona bakar); ikisi çift yönlü senkron tutulur.
+        /// </summary>
+        private void SetupGasPicker()
+        {
+            if (_gasPicker != null)
+            {
+                // Load tekrar çalışıp gaz listesi yeniden yüklendiyse seçiciyi yeni listeye bağla
+                _gasPicker.Items = gases.Cast<object>();
+                _gasPicker.SelectedItem = gasTypeCombo.SelectedItem;
+                return;
+            }
+
+            // yön/sensör seçimini de aynı dile getir
+            directionCombo.BorderRadius = 10;
+            directionCombo.BorderColor = System.Drawing.Color.FromArgb(206, 214, 224);
+            directionCombo.FocusedColor = System.Drawing.Color.FromArgb(29, 77, 109);
+            directionCombo.FocusedState.BorderColor = System.Drawing.Color.FromArgb(29, 77, 109);
+            directionCombo.HoverState.BorderColor = System.Drawing.Color.FromArgb(150, 170, 190);
+            directionCombo.ForeColor = System.Drawing.Color.FromArgb(30, 45, 62);
+            directionCombo.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
+
+            var right = gasTypeCombo.Right;
+            _gasPicker = new GasPicker
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Size = new Size(236, 44),
+                TabIndex = gasTypeCombo.TabIndex,
+                Items = gases.Cast<object>(),
+            };
+            _gasPicker.Location = new Point(right - _gasPicker.Width, gasTypeCombo.Top + (gasTypeCombo.Height - 44) / 2);
+            directionCombo.Location = new Point(_gasPicker.Left - 14 - directionCombo.Width,
+                                                _gasPicker.Top + (_gasPicker.Height - directionCombo.Height) / 2);
+
+            panel1.Controls.Add(_gasPicker);
+            gasTypeCombo.Visible = false;
+
+            _gasPicker.SelectedItem = gasTypeCombo.SelectedItem;
+            _gasPicker.SelectedItemChanged += (s, e) =>
+            {
+                // nesne değil ada göre eşle (liste yeniden yüklenmiş olabilir)
+                string? name = _gasPicker.SelectedItem?.ToString();
+                var match = gasTypeCombo.Items.Cast<object>().FirstOrDefault(i => i.ToString() == name);
+                if (match != null && !ReferenceEquals(gasTypeCombo.SelectedItem, match))
+                    gasTypeCombo.SelectedItem = match;
+            };
+            // proje açılınca vb. kod gasTypeCombo'yu değiştirirse seçiciyi güncelle
+            gasTypeCombo.SelectedIndexChanged += (s, e) => _gasPicker.SelectedItem = gasTypeCombo.SelectedItem;
+        }
+
+        private void SetupResponsiveLayout()
+        {
+            if (_scaler != null) return;
+            // Logo, sol menüyle aynı genişlikte ve hizada; onunla birlikte ölçeklenir
+            _scaler = new FormScaler(this, valuePanel);
+            _scaler.Apply();
+        }
+
+        /// <summary>
+        /// Hız / Voltaj kutularını yuvarlak köşeli modern kutulara çevirir; başlıkları
+        /// kutuların üstünde ortalar, sıra numaralarını kutuların soluna hizalar.
+        /// </summary>
+        private bool _menuStyled;
+
+        private void ApplyModernMenu()
+        {
+            if (_menuStyled) return;
+            _menuStyled = true;
+
+            ModernMenu.Apply(menuStrip1,
+                (menuFileNew, ModernMenu.Glyph.NewFile),
+                (menuFileOpen, ModernMenu.Glyph.OpenFile),
+                (menuFileSave, ModernMenu.Glyph.Save),
+                (menuFileReset, ModernMenu.Glyph.Reset),
+                (menuFileConnect, ModernMenu.Glyph.Link),
+                (menuFileFlowCalc, ModernMenu.Glyph.Calculator));
+        }
+
+        private bool _inputsStyled;
+
+        private void StyleValueInputs()
+        {
+            if (_inputsStyled) return;   // Load iki kez tetiklenirse tekrar sarma
+            _inputsStyled = true;
+
+            var inputFont = new System.Drawing.Font("Segoe UI", 12F);
+            var velHosts = velocityBoxes.Select(tb => (Control)RoundedInputHost.Wrap(tb, inputFont)).ToList();
+            var voltHosts = voltageBoxes.Select(tb => (Control)RoundedInputHost.Wrap(tb, inputFont)).ToList();
+            var allHosts = velHosts.Concat(voltHosts).ToList();
+
+            var headerFont = new System.Drawing.Font("Segoe UI Semibold", 10.5F, System.Drawing.FontStyle.Bold);
+            var numberFont = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold);
+            var headerColor = System.Drawing.Color.FromArgb(29, 77, 109);    // Bass mavisi
+            var numberColor = System.Drawing.Color.FromArgb(124, 141, 181);
+
+            bool hasHeaders = false;
+            const int numberWidth = 32;
+
+            foreach (var lbl in valuePanel.Controls.OfType<System.Windows.Forms.Label>().ToList())
+            {
+                string t = lbl.Text.Trim();
+                int cy = lbl.Top + lbl.Height / 2;
+
+                if (t == "Hız" || t == "Voltaj")
+                {
+                    // Sütun başlıkları tekrarlanmasın: hepsini gizle, üstte tek açıklama satırı olacak
+                    lbl.Visible = false;
+                    hasHeaders = true;
+                }
+                else if (int.TryParse(t, out _))
+                {
+                    // Sıra numarası: aynı satırdaki, sağındaki en yakın hız kutusu
+                    var box = velHosts
+                        .Where(h => Math.Abs(h.Top + h.Height / 2 - cy) < 20 && h.Left >= lbl.Left)
+                        .OrderBy(h => h.Left - lbl.Right)
+                        .FirstOrDefault();
+                    if (box == null) continue;
+
+                    // Sabit genişlik + sağa yaslı: 1–20 arası hepsi aynı hizada
+                    lbl.AutoSize = false;
+                    lbl.Font = numberFont;
+                    lbl.ForeColor = numberColor;
+                    lbl.TextAlign = ContentAlignment.MiddleRight;
+                    lbl.SetBounds(box.Left - numberWidth - 6, box.Top, numberWidth, box.Height);
+                }
+            }
+
+            if (hasHeaders)
+            {
+                int gridLeft = allHosts.Min(h => h.Left) - numberWidth - 6;
+                int gridRight = allHosts.Max(h => h.Right);
+                int gridTop = allHosts.Min(h => h.Top);
+
+                var any = (RoundedInputHost)velHosts[0];
+                var legend = new SwatchLegend
+                {
+                    Font = headerFont,
+                    ForeColor = headerColor,
+                    Items = new[] { ("Hız (m/s)", any.FillColor), ("Voltaj (V)", any.ReadOnlyFillColor) },
+                };
+                var size = legend.MeasureContent();
+                legend.SetBounds(gridLeft, Math.Max(2, gridTop - size.Height - 6), gridRight - gridLeft, size.Height);
+                valuePanel.Controls.Add(legend);
+            }
+        }
+
+        private static string EvetHayir(bool b) => b ? "Evet" : "Hayır";
 
         private bool IsSingleMode() => singleDirection.Checked;
 
@@ -827,9 +1081,9 @@ namespace Bass_Calibration_App
 
                 MessageBox.Show(
                     $"Sensör {sidx + 1} verileri ve katsayıları kaydedildi.\n" +
-                    $"Otomatik split: {vSplit:0.00} V\n" +
-                    $"S1 hazır: {_sensors[0].Done} | S2 hazır: {_sensors[1].Done} | S3 hazır: {_sensors[2].Done}",
-                    "3 Sensör Kalibrasyon");
+                    $"Otomatik ayrım noktası: {vSplit:0.00} V\n" +
+                    $"S1 hazır: {EvetHayir(_sensors[0].Done)} | S2 hazır: {EvetHayir(_sensors[1].Done)} | S3 hazır: {EvetHayir(_sensors[2].Done)}",
+                    "Ortalamalı Kalibrasyon (3 Sensör)");
             }
             else if (!IsSingleMode())
             {
@@ -837,12 +1091,12 @@ namespace Bass_Calibration_App
                 StoreCurrentPointsToSelectedSide(X, Y);
 
                 string sideMsg = GetSelectedBiDirSide() == BiDirSide.Positive ? "Pozitif" : "Negatif";
-                MessageBox.Show($"{sideMsg} yön verileri ve katsayıları kaydedildi.\nOtomatik split: {vSplit:0.00} V\nPOS hazır: {_posCalDone}\nNEG hazır: {_negCalDone}",
-                                "Çift Yön Kalibrasyon");
+                MessageBox.Show($"{sideMsg} yön verileri ve katsayıları kaydedildi.\nOtomatik ayrım noktası: {vSplit:0.00} V\nPozitif hazır: {EvetHayir(_posCalDone)}\nNegatif hazır: {EvetHayir(_negCalDone)}",
+                                "Çift Yön Kalibrasyonu");
             }
             else
             {
-                MessageBox.Show($"Otomatik split: {vSplit:0.00} V", "Kalibrasyon");
+                MessageBox.Show($"Otomatik ayrım noktası: {vSplit:0.00} V", "Kalibrasyon");
             }
         }
 
@@ -1053,7 +1307,7 @@ namespace Bass_Calibration_App
                 blend.MarkerSize = 0;
                 blend.LineWidth = 3;
                 blend.Color = ScottPlot.Colors.Blue;
-                blend.LegendText = "Geçiş (Blend)";
+                blend.LegendText = "Geçiş Bölgesi";
             }
 
             double xLast = X.Max();
@@ -1075,15 +1329,15 @@ namespace Bass_Calibration_App
 
             string modeText;
             if (IsSingleMode())
-                modeText = "DIR - SINGLE";
+                modeText = "TEK YÖN";
             else if (IsThreeSensorMode())
                 modeText = $"SENSÖR {GetSelectedSensorIndex() + 1}";
             else
-                modeText = $"DIR - {(GetSelectedBiDirSide() == BiDirSide.Positive ? "POS" : "NEG")}";
+                modeText = $"{(GetSelectedBiDirSide() == BiDirSide.Positive ? "POZİTİF" : "NEGATİF")} YÖN";
 
             fp.Plot.Title(
-                $"{modeText} | Split={vSplit:0.00}V | Poly: y = {coeffA:F2}x⁴ + {coeffB:F2}x³ + {coeffC:F2}x² + {coeffD:F2}x + {coeffE:F2}" +
-                (hasExp ? $"  |  Exp: a={coeffK1:F6}, b={coeffK2:F2}" : "")
+                $"{modeText} | Ayrım={vSplit:0.00}V | Polinom: y = {coeffA:F2}x⁴ + {coeffB:F2}x³ + {coeffC:F2}x² + {coeffD:F2}x + {coeffE:F2}" +
+                (hasExp ? $"  |  Üstel: a={coeffK1:F6}, b={coeffK2:F2}" : "")
             );
 
             fp.Plot.ShowLegend();
@@ -1219,7 +1473,7 @@ namespace Bass_Calibration_App
                     string jsonString = JsonSerializer.Serialize(fullPackage, new JsonSerializerOptions { WriteIndented = false });
                     string previewJson = JsonSerializer.Serialize(fullPackage, new JsonSerializerOptions { WriteIndented = true });
 
-                    ShowJsonPreview("Gönderilecek JSON (Single)", previewJson);
+                    ShowJsonPreview("Gönderilecek JSON (Tek Yön)", previewJson);
 
                     if (_serial != null && _serial.IsOpen)
                     {
@@ -1240,7 +1494,7 @@ namespace Bass_Calibration_App
                 {
                     if (!_sensors[0].Done || !_sensors[1].Done || !_sensors[2].Done)
                     {
-                        MessageBox.Show("3 sensör için önce üç sensörün de kalibrasyonu yapılmalı.");
+                        MessageBox.Show("Ortalamalı mod için önce üç sensörün de kalibrasyonu yapılmalı.");
                         return;
                     }
 
@@ -1255,14 +1509,14 @@ namespace Bass_Calibration_App
                     string triJson = JsonSerializer.Serialize(triPackage, new JsonSerializerOptions { WriteIndented = false });
                     string triPreviewJson = JsonSerializer.Serialize(triPackage, new JsonSerializerOptions { WriteIndented = true });
 
-                    ShowJsonPreview("Gönderilecek JSON (3 Sensör)", triPreviewJson);
+                    ShowJsonPreview("Gönderilecek JSON (Ortalamalı)", triPreviewJson);
 
                     if (_serial != null && _serial.IsOpen)
                     {
                         SendCommandToEsp32("calibrasyondone");
                         Thread.Sleep(60);
                         SendCommandToEsp32(triJson);
-                        MessageBox.Show("3 sensör verileri gönderildi.");
+                        MessageBox.Show("Ortalamalı mod verileri (3 sensör) gönderildi.");
                     }
                     else
                     {
@@ -1291,7 +1545,7 @@ namespace Bass_Calibration_App
                 string biJson = JsonSerializer.Serialize(biPackage, new JsonSerializerOptions { WriteIndented = false });
                 string biPreviewJson = JsonSerializer.Serialize(biPackage, new JsonSerializerOptions { WriteIndented = true });
 
-                ShowJsonPreview("Gönderilecek JSON (BiDir)", biPreviewJson);
+                ShowJsonPreview("Gönderilecek JSON (Çift Yön)", biPreviewJson);
 
                 if (_serial != null && _serial.IsOpen)
                 {
@@ -1317,12 +1571,12 @@ namespace Bass_Calibration_App
         {
             using var wb = new XLWorkbook();
 
-            var wsPos = wb.Worksheets.Add("Kalibrasyon_POS");
-            WriteSheetPoints(wsPos, xListPos, yListPos, "Positive");
+            var wsPos = wb.Worksheets.Add("Kalibrasyon_Pozitif");
+            WriteSheetPoints(wsPos, xListPos, yListPos, "Pozitif");
             WriteSheetCoeffs(wsPos, row: 2, coeffApos, coeffBpos, coeffCpos, coeffDpos, coeffEpos, coeffK1pos, coeffK2pos);
 
-            var wsNeg = wb.Worksheets.Add("Kalibrasyon_NEG");
-            WriteSheetPoints(wsNeg, xListNeg, yListNeg, "Negative");
+            var wsNeg = wb.Worksheets.Add("Kalibrasyon_Negatif");
+            WriteSheetPoints(wsNeg, xListNeg, yListNeg, "Negatif");
             WriteSheetCoeffs(wsNeg, row: 2, coeffAneg, coeffBneg, coeffCneg, coeffDneg, coeffEneg, coeffK1neg, coeffK2neg);
 
             wb.SaveAs(filePath);
@@ -1330,9 +1584,9 @@ namespace Bass_Calibration_App
 
         private void WriteSheetPoints(IXLWorksheet ws, List<double> xs, List<double> ys, string typeText)
         {
-            ws.Cell(1, 1).Value = "Index";
-            ws.Cell(1, 2).Value = "Voltage (V)";
-            ws.Cell(1, 3).Value = "Velocity (m/s)";
+            ws.Cell(1, 1).Value = "Sıra";
+            ws.Cell(1, 2).Value = "Voltaj (V)";
+            ws.Cell(1, 3).Value = "Hız (m/s)";
 
             int n = Math.Min(xs.Count, ys.Count);
             for (int i = 0; i < n; i++)
@@ -1349,7 +1603,8 @@ namespace Bass_Calibration_App
             ws.Cell(1, 9).Value = "E";
             ws.Cell(1, 10).Value = "K1";
             ws.Cell(1, 11).Value = "K2";
-            ws.Cell(1, 12).Value = "Type";
+            ws.Cell(1, 12).Value = "Tip";
+            WriteProjectInfo(ws);
             ws.Cell(2, 12).Value = typeText;
         }
 
@@ -1370,9 +1625,9 @@ namespace Bass_Calibration_App
             using var wb = new XLWorkbook();
             var ws = wb.Worksheets.Add("Kalibrasyon Verileri");
 
-            ws.Cell(1, 1).Value = "Index";
-            ws.Cell(1, 2).Value = "Voltage (V)";
-            ws.Cell(1, 3).Value = "Velocity (m/s)";
+            ws.Cell(1, 1).Value = "Sıra";
+            ws.Cell(1, 2).Value = "Voltaj (V)";
+            ws.Cell(1, 3).Value = "Hız (m/s)";
 
             for (int i = 0; i < voltageBoxes.Length; i++)
             {
@@ -1388,7 +1643,8 @@ namespace Bass_Calibration_App
             ws.Cell(1, 9).Value = "E";
             ws.Cell(1, 10).Value = "K1";
             ws.Cell(1, 11).Value = "K2";
-            ws.Cell(1, 12).Value = "Type";
+            ws.Cell(1, 12).Value = "Tip";
+            WriteProjectInfo(ws);
 
             ws.Cell(2, 5).Value = Math.Round(coeffA, 4);
             ws.Cell(2, 6).Value = Math.Round(coeffB, 4);
@@ -1541,7 +1797,7 @@ namespace Bass_Calibration_App
                 blend.MarkerSize = 0;
                 blend.LineWidth = 3;
                 blend.Color = ScottPlot.Colors.Blue;
-                blend.LegendText = "Geçiş (Blend)";
+                blend.LegendText = "Geçiş Bölgesi";
             }
 
             // linear extrap
@@ -1562,8 +1818,8 @@ namespace Bass_Calibration_App
             ext.Color = ScottPlot.Colors.Red;
             ext.LegendText = "Lineer Ekstrapolasyon";
 
-            string modeText = side == BiDirSide.Positive ? "DIR - POS" : "DIR - NEG";
-            plt.Title($"{modeText} | Split={vSplit:0.00}V");
+            string modeText = side == BiDirSide.Positive ? "POZİTİF YÖN" : "NEGATİF YÖN";
+            plt.Title($"{modeText} | Ayrım={vSplit:0.00}V");
 
             plt.ShowLegend();
             plt.SavePng(pngPath, 1000, 450);
@@ -1579,8 +1835,8 @@ namespace Bass_Calibration_App
             for (int i = 0; i < 3; i++)
             {
                 var s = _sensors[i];
-                var ws = wb.Worksheets.Add($"Sensor_{i + 1}");
-                WriteSheetPoints(ws, s.X, s.Y, $"Sensor {i + 1}");
+                var ws = wb.Worksheets.Add($"Sensör_{i + 1}");
+                WriteSheetPoints(ws, s.X, s.Y, $"Sensör {i + 1}");
                 WriteSheetCoeffs(ws, row: 2, s.A, s.B, s.C, s.D, s.E, s.K1, s.K2);
             }
 
@@ -1686,7 +1942,7 @@ namespace Bass_Calibration_App
                 blend.MarkerSize = 0;
                 blend.LineWidth = 3;
                 blend.Color = ScottPlot.Colors.Blue;
-                blend.LegendText = "Geçiş (Blend)";
+                blend.LegendText = "Geçiş Bölgesi";
             }
 
             double xLast = X.Max();
@@ -1705,7 +1961,7 @@ namespace Bass_Calibration_App
             ext.Color = ScottPlot.Colors.Red;
             ext.LegendText = "Lineer Ekstrapolasyon";
 
-            plt.Title($"SENSÖR {idx + 1} | Split={vSplit:0.00}V");
+            plt.Title($"SENSÖR {idx + 1} | Ayrım={vSplit:0.00}V");
             plt.ShowLegend();
             plt.SavePng(pngPath, 1000, 450);
         }
@@ -1736,6 +1992,10 @@ namespace Bass_Calibration_App
                 p.SelectedGasId = g.Id;
                 p.SelectedGasName = g.Name;
             }
+
+            p.ProjectName = projectName;
+            p.SerialNumber = serialNumber;
+            p.SavedAt = DateTime.Now;
 
             File.WriteAllText(path, JsonSerializer.Serialize(p, new JsonSerializerOptions { WriteIndented = true }));
         }
@@ -1776,6 +2036,10 @@ namespace Bass_Calibration_App
                 p.SelectedGasName = g.Name;
             }
 
+            p.ProjectName = projectName;
+            p.SerialNumber = serialNumber;
+            p.SavedAt = DateTime.Now;
+
             File.WriteAllText(path, JsonSerializer.Serialize(p, new JsonSerializerOptions { WriteIndented = true }));
         }
 
@@ -1801,6 +2065,10 @@ namespace Bass_Calibration_App
                 p.SelectedGasId = g.Id;
                 p.SelectedGasName = g.Name;
             }
+
+            p.ProjectName = projectName;
+            p.SerialNumber = serialNumber;
+            p.SavedAt = DateTime.Now;
 
             File.WriteAllText(path, JsonSerializer.Serialize(p, new JsonSerializerOptions { WriteIndented = true }));
         }
@@ -1840,6 +2108,22 @@ namespace Bass_Calibration_App
 
                 ImportSingleProject(p);
             }
+
+            // Proje adı / seri numarası (eski kayıtlarda yoksa dokunma)
+            string? proj = root.TryGetProperty("ProjectName", out var pn) && pn.ValueKind == JsonValueKind.String ? pn.GetString() : null;
+            string? sn = root.TryGetProperty("SerialNumber", out var se) && se.ValueKind == JsonValueKind.String ? se.GetString() : null;
+            _connForm?.SetProjectInfo(proj, sn);
+        }
+
+        /// <summary>Excel sayfasına proje adı ve seri numarasını yazar (N/O sütunları).</summary>
+        private void WriteProjectInfo(IXLWorksheet ws)
+        {
+            ws.Cell(1, 14).Value = "Proje";
+            ws.Cell(2, 14).Value = _connForm?.projectName ?? projectName ?? "";
+            ws.Cell(1, 15).Value = "Seri No";
+            ws.Cell(2, 15).Value = _connForm?.serialNumber ?? serialNumber ?? "";
+            ws.Cell(1, 16).Value = "Kayıt Tarihi";
+            ws.Cell(2, 16).Value = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
         }
 
         private void ImportThreeProject(CalibrationProjectThree p)
@@ -1974,24 +2258,100 @@ namespace Bass_Calibration_App
             _formsPlot = null;
         }
 
+        /// <summary>
+        /// Dosya → Sıfırla: yalnızca o an açık sayfayı temizler
+        /// (tek yön: tüm noktalar; çift yön: seçili yön; ortalamalı: seçili sensör).
+        /// Tüm projeyi temizlemek için Dosya → Yeni kullanılır.
+        /// </summary>
+        private void menuFileReset_Click(object? sender, EventArgs e)
+        {
+            string what = IsSingleMode() ? "tek yön kalibrasyon verileri"
+                        : IsThreeSensorMode() ? $"Sensör {GetSelectedSensorIndex() + 1} verileri"
+                        : GetSelectedBiDirSide() == BiDirSide.Positive ? "pozitif yön verileri" : "negatif yön verileri";
+
+            if (MessageBox.Show($"Açık sayfadaki {what} ve katsayıları silinecek.\nDiğer yön/sensörler korunur. Devam edilsin mi?",
+                    "Sıfırla", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            CancelStabilityCapture();
+            ClearForm();
+            grapPanel.Controls.Clear();
+            _formsPlot = null;
+            coeffA = coeffB = coeffC = coeffD = coeffE = 0;
+            coeffK1 = coeffK2 = 0;
+
+            if (IsSingleMode())
+            {
+                _singleVSplit = DefaultSingleSplit;
+            }
+            else if (IsThreeSensorMode())
+            {
+                var sc = _sensors[GetSelectedSensorIndex()];
+                sc.A = sc.B = sc.C = sc.D = sc.E = sc.K1 = sc.K2 = 0;
+                sc.VSplit = DefaultBiSplit;
+                sc.X.Clear(); sc.Y.Clear();
+                sc.Done = false;
+            }
+            else if (GetSelectedBiDirSide() == BiDirSide.Positive)
+            {
+                xListPos.Clear(); yListPos.Clear();
+                coeffApos = coeffBpos = coeffCpos = coeffDpos = coeffEpos = 0;
+                coeffK1pos = coeffK2pos = 0;
+                _posVSplit = DefaultBiSplit;
+                _posCalDone = false;
+            }
+            else
+            {
+                xListNeg.Clear(); yListNeg.Clear();
+                coeffAneg = coeffBneg = coeffCneg = coeffDneg = coeffEneg = 0;
+                coeffK1neg = coeffK2neg = 0;
+                _negVSplit = DefaultBiSplit;
+                _negCalDone = false;
+            }
+        }
+
         private void menuFileSave_Click(object sender, EventArgs e)
         {
             projectName = _connForm.projectName;
-            if (string.IsNullOrWhiteSpace(projectName))
+            serialNumber = _connForm.serialNumber;
+            if (!SaveNaming.IsValid(projectName, serialNumber))
             {
-                MessageBox.Show("Proje adı girin.");
+                MessageBox.Show("Kaydetmek için Bağlantı Ayarları penceresinde firma/proje adı ve seri numarasını girin.",
+                    "Kayıt bilgisi eksik", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _connForm.Show();
+                _connForm.BringToFront();
                 return;
             }
 
-            using var dlg = new FolderBrowserDialog() { Description = "Proje klasörü konumu" };
+            using var dlg = new FolderBrowserDialog
+            {
+                Description = $"Firmaların tutulduğu ana klasörü seçin — kayıt yeri: <seçilen>\\{SaveNaming.Safe(projectName)}\\SN{SaveNaming.SerialCore(serialNumber)}",
+                UseDescriptionForTitle = true,
+                SelectedPath = SaveNaming.LastRoot ?? "",
+            };
             if (dlg.ShowDialog() != DialogResult.OK) return;
 
-            string folder = Path.Combine(dlg.SelectedPath, projectName);
-            Directory.CreateDirectory(folder);
+            // firma klasörünün kendisi / içindeki bir SN klasörü seçildiyse iç içe klasör açma
+            string root = SaveNaming.ResolveRoot(dlg.SelectedPath, projectName);
+            SaveNaming.LastRoot = root;
 
-            string excelPath = Path.Combine(folder, projectName + ".xlsx");
-            string pngBase = Path.Combine(folder, projectName); // base path without ext
-            string jsonPath = Path.Combine(folder, projectName + ".calib.json");
+            // Düzen: <kök>\<Proje>\SN<SeriNo>\<Proje>_SN<SeriNo>.*
+            string folder = SaveNaming.Folder(root, projectName, serialNumber);
+            string baseName = SaveNaming.BaseName(projectName, serialNumber);
+
+            string excelPath = Path.Combine(folder, baseName + ".xlsx");
+            string pngBase = Path.Combine(folder, baseName); // base path without ext
+            string jsonPath = Path.Combine(folder, baseName + ".calib.json");
+
+            if (File.Exists(jsonPath) || File.Exists(excelPath))
+            {
+                var answer = MessageBox.Show(
+                    $"Bu proje ve seri numarası için zaten bir kayıt var:\n{folder}\n\nÜzerine yazılsın mı?",
+                    "Kayıt mevcut", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (answer != DialogResult.Yes) return;
+            }
+
+            Directory.CreateDirectory(folder);
 
             if (IsSingleMode())
             {
@@ -2007,7 +2367,7 @@ namespace Bass_Calibration_App
             {
                 if (!_sensors[0].Done || !_sensors[1].Done || !_sensors[2].Done)
                 {
-                    MessageBox.Show("3 sensör kaydı için üç sensör de kalibre edilmiş olmalı.");
+                    MessageBox.Show("Ortalamalı kayıt için üç sensör de kalibre edilmiş olmalı.");
                     return;
                 }
 
@@ -2019,7 +2379,7 @@ namespace Bass_Calibration_App
             {
                 if (!_posCalDone || !_negCalDone)
                 {
-                    MessageBox.Show("Çift yön kaydı için POS ve NEG ikisi de kalibre edilmiş olmalı.");
+                    MessageBox.Show("Çift yön kaydı için pozitif ve negatif yönlerin ikisi de kalibre edilmiş olmalı.");
                     return;
                 }
 
@@ -2031,14 +2391,30 @@ namespace Bass_Calibration_App
                 SaveProjectJson_Bi(jsonPath);
             }
 
-            MessageBox.Show("Kaydedildi.");
+            // Kalibrasyon bilgi formu (PDF) – kayıt klasörüne
+            string? certPath = null;
+            try { certPath = CreateCertificate(folder, baseName, pngBase); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Veriler kaydedildi ancak kalibrasyon bilgi formu (PDF) oluşturulamadı:\n" + ex.Message,
+                    "Bilgi Formu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            if (certPath != null)
+            {
+                if (MessageBox.Show($"Kaydedildi:\n{folder}\n\nKalibrasyon bilgi formu oluşturuldu:\n{Path.GetFileName(certPath)}\n\nPDF açılsın mı?",
+                        "Kayıt", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    OpenFile(certPath);
+            }
+            else
+                MessageBox.Show($"Kaydedildi:\n{folder}", "Kayıt", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void menuFileOpen_Click(object sender, EventArgs e)
         {
             using var ofd = new OpenFileDialog
             {
-                Filter = "Calibration Project (*.calib.json)|*.calib.json|JSON (*.json)|*.json"
+                Filter = "Kalibrasyon Projesi (*.calib.json)|*.calib.json|JSON (*.json)|*.json"
             };
 
             if (ofd.ShowDialog() != DialogResult.OK) return;
@@ -2092,15 +2468,6 @@ namespace Bass_Calibration_App
         // ==========================
         // Hover images (keep yours)
         // ==========================y
-        private void imageCalibrationButton_MouseEnter(object sender, EventArgs e) => imageCalibrationButton.Image = Properties.Resources.calibrate_push;
-        private void imageCalibrationButton_MouseLeave(object sender, EventArgs e) => imageCalibrationButton.Image = Properties.Resources.Calibrate;
-
-        private void imageSendButton_MouseEnter(object sender, EventArgs e) => imageSendButton.Image = Properties.Resources.send_parameter_push;
-        private void imageSendButton_MouseLeave(object sender, EventArgs e) => imageSendButton.Image = Properties.Resources.send_parameter;
-
-        private void imageSaveFileButton_MouseEnter(object sender, EventArgs e) => imageSaveFileButton.Image = Properties.Resources.save_file_push;
-        private void imageSaveFileButton_MouseLeave(object sender, EventArgs e) => imageSaveFileButton.Image = Properties.Resources.save_file;
-
         private void imageSaveFileButton_Click(object sender, EventArgs e)
         {
             menuFileSave_Click(sender, e);

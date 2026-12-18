@@ -29,16 +29,13 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges7 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges8 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ftmfCalibrasyon));
             panel1 = new Panel();
             directionCombo = new Guna.UI2.WinForms.Guna2ComboBox();
-            threeSensor = new RadioButton();
-            bidirectional = new RadioButton();
-            singleDirection = new RadioButton();
             gasTypeCombo = new Guna.UI2.WinForms.Guna2ComboBox();
             pictureBox1 = new PictureBox();
             menuStrip1 = new MenuStrip();
@@ -49,14 +46,17 @@
             menuFileReset = new ToolStripMenuItem();
             menuFileConnect = new ToolStripMenuItem();
             menuFileFlowCalc = new ToolStripMenuItem();
+            threeSensor = new SegmentRadioButton();
+            bidirectional = new SegmentRadioButton();
+            singleDirection = new SegmentRadioButton();
             panel2 = new Panel();
-            imageButtonConnection = new PictureBox();
+            imageButtonConnection = new ConnectionButton();
+            imageSaveFileButton = new IconButton();
+            imageSendButton = new IconButton();
+            imageCalibrationButton = new IconButton();
             contextMenuStrip1 = new ContextMenuStrip(components);
             valuePanel = new Panel();
-            imageSaveFileButton = new PictureBox();
-            imageSendButton = new PictureBox();
             label26 = new Label();
-            imageCalibrationButton = new PictureBox();
             velocityvalueBox16 = new TextBox();
             velocityvalueBox11 = new TextBox();
             velocityvalueBox17 = new TextBox();
@@ -131,20 +131,13 @@
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             menuStrip1.SuspendLayout();
             panel2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)imageButtonConnection).BeginInit();
             valuePanel.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)imageSaveFileButton).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)imageSendButton).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)imageCalibrationButton).BeginInit();
             SuspendLayout();
             // 
             // panel1
             // 
             panel1.BackColor = Color.White;
             panel1.Controls.Add(directionCombo);
-            panel1.Controls.Add(threeSensor);
-            panel1.Controls.Add(bidirectional);
-            panel1.Controls.Add(singleDirection);
             panel1.Controls.Add(gasTypeCombo);
             panel1.Controls.Add(pictureBox1);
             panel1.Controls.Add(menuStrip1);
@@ -156,8 +149,9 @@
             // 
             // directionCombo
             // 
+            directionCombo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             directionCombo.BackColor = Color.Transparent;
-            directionCombo.CustomizableEdges = customizableEdges5;
+            directionCombo.CustomizableEdges = customizableEdges1;
             directionCombo.DrawMode = DrawMode.OwnerDrawFixed;
             directionCombo.DropDownStyle = ComboBoxStyle.DropDownList;
             directionCombo.FocusedColor = Color.FromArgb(94, 148, 255);
@@ -165,50 +159,18 @@
             directionCombo.Font = new Font("Segoe UI", 10F);
             directionCombo.ForeColor = Color.FromArgb(68, 88, 112);
             directionCombo.ItemHeight = 30;
-            directionCombo.Location = new Point(808, 55);
+            directionCombo.Location = new Point(930, 30);
             directionCombo.Margin = new Padding(4);
             directionCombo.Name = "directionCombo";
-            directionCombo.ShadowDecoration.CustomizableEdges = customizableEdges6;
+            directionCombo.ShadowDecoration.CustomizableEdges = customizableEdges2;
             directionCombo.Size = new Size(109, 36);
             directionCombo.TabIndex = 199;
             // 
-            // threeSensor
-            // 
-            threeSensor.AutoSize = true;
-            threeSensor.Location = new Point(934, 28);
-            threeSensor.Name = "threeSensor";
-            threeSensor.Size = new Size(69, 19);
-            threeSensor.TabIndex = 198;
-            threeSensor.TabStop = true;
-            threeSensor.Text = "3 Sensör";
-            threeSensor.UseVisualStyleBackColor = true;
-            // 
-            // bidirectional
-            // 
-            bidirectional.AutoSize = true;
-            bidirectional.Location = new Point(823, 30);
-            bidirectional.Name = "bidirectional";
-            bidirectional.Size = new Size(77, 19);
-            bidirectional.TabIndex = 197;
-            bidirectional.TabStop = true;
-            bidirectional.Text = "Çift Yönlü";
-            bidirectional.UseVisualStyleBackColor = true;
-            // 
-            // singleDirection
-            // 
-            singleDirection.AutoSize = true;
-            singleDirection.Location = new Point(702, 30);
-            singleDirection.Name = "singleDirection";
-            singleDirection.Size = new Size(76, 19);
-            singleDirection.TabIndex = 196;
-            singleDirection.TabStop = true;
-            singleDirection.Text = "Tek Yönlü";
-            singleDirection.UseVisualStyleBackColor = true;
-            // 
             // gasTypeCombo
             // 
+            gasTypeCombo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             gasTypeCombo.BackColor = Color.Transparent;
-            gasTypeCombo.CustomizableEdges = customizableEdges7;
+            gasTypeCombo.CustomizableEdges = customizableEdges3;
             gasTypeCombo.DrawMode = DrawMode.OwnerDrawFixed;
             gasTypeCombo.DropDownStyle = ComboBoxStyle.DropDownList;
             gasTypeCombo.FocusedColor = Color.FromArgb(94, 148, 255);
@@ -219,16 +181,17 @@
             gasTypeCombo.Location = new Point(1057, 30);
             gasTypeCombo.Margin = new Padding(4);
             gasTypeCombo.Name = "gasTypeCombo";
-            gasTypeCombo.ShadowDecoration.CustomizableEdges = customizableEdges8;
+            gasTypeCombo.ShadowDecoration.CustomizableEdges = customizableEdges4;
             gasTypeCombo.Size = new Size(162, 36);
             gasTypeCombo.TabIndex = 195;
             // 
             // pictureBox1
             // 
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(0, 27);
+            pictureBox1.Location = new Point(20, 43);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(364, 69);
+            pictureBox1.Size = new Size(216, 37);
+            pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;
             pictureBox1.Click += pictureBox1_Click;
@@ -275,7 +238,7 @@
             // 
             menuFileReset.Name = "menuFileReset";
             menuFileReset.Size = new Size(131, 22);
-            menuFileReset.Text = "Reset";
+            menuFileReset.Text = "Sıfırla";
             // 
             // menuFileConnect
             // 
@@ -292,9 +255,69 @@
             menuFileFlowCalc.Text = "Akış Aralığı";
             menuFileFlowCalc.Click += menuFileFlowCalc_Click;
             // 
+            // threeSensor
+            // 
+            threeSensor.AccentColor = Color.FromArgb(29, 77, 109);
+            threeSensor.BorderColor = Color.FromArgb(213, 220, 230);
+            threeSensor.CornerRadius = 8;
+            threeSensor.Font = new Font("Segoe UI Semibold", 11.5F, FontStyle.Bold);
+            threeSensor.HoverBackColor = Color.FromArgb(229, 235, 240);
+            threeSensor.Location = new Point(20, 140);
+            threeSensor.Name = "threeSensor";
+            threeSensor.NormalBackColor = Color.FromArgb(243, 246, 250);
+            threeSensor.NormalTextColor = Color.FromArgb(68, 88, 112);
+            threeSensor.Position = SegmentRadioButton.SegmentPosition.Single;
+            threeSensor.SelectedTextColor = Color.White;
+            threeSensor.Size = new Size(216, 48);
+            threeSensor.TabIndex = 198;
+            threeSensor.TabStop = true;
+            threeSensor.Text = "Ortalamalı";
+            threeSensor.UseVisualStyleBackColor = true;
+            // 
+            // bidirectional
+            // 
+            bidirectional.AccentColor = Color.FromArgb(29, 77, 109);
+            bidirectional.BorderColor = Color.FromArgb(213, 220, 230);
+            bidirectional.CornerRadius = 8;
+            bidirectional.Font = new Font("Segoe UI Semibold", 11.5F, FontStyle.Bold);
+            bidirectional.HoverBackColor = Color.FromArgb(229, 235, 240);
+            bidirectional.Location = new Point(20, 80);
+            bidirectional.Name = "bidirectional";
+            bidirectional.NormalBackColor = Color.FromArgb(243, 246, 250);
+            bidirectional.NormalTextColor = Color.FromArgb(68, 88, 112);
+            bidirectional.Position = SegmentRadioButton.SegmentPosition.Single;
+            bidirectional.SelectedTextColor = Color.White;
+            bidirectional.Size = new Size(216, 48);
+            bidirectional.TabIndex = 197;
+            bidirectional.TabStop = true;
+            bidirectional.Text = "Çift Yönlü";
+            bidirectional.UseVisualStyleBackColor = true;
+            // 
+            // singleDirection
+            // 
+            singleDirection.AccentColor = Color.FromArgb(29, 77, 109);
+            singleDirection.BorderColor = Color.FromArgb(213, 220, 230);
+            singleDirection.CornerRadius = 8;
+            singleDirection.Font = new Font("Segoe UI Semibold", 11.5F, FontStyle.Bold);
+            singleDirection.HoverBackColor = Color.FromArgb(229, 235, 240);
+            singleDirection.Location = new Point(20, 20);
+            singleDirection.Name = "singleDirection";
+            singleDirection.NormalBackColor = Color.FromArgb(243, 246, 250);
+            singleDirection.NormalTextColor = Color.FromArgb(68, 88, 112);
+            singleDirection.Position = SegmentRadioButton.SegmentPosition.Single;
+            singleDirection.SelectedTextColor = Color.White;
+            singleDirection.Size = new Size(216, 48);
+            singleDirection.TabIndex = 196;
+            singleDirection.TabStop = true;
+            singleDirection.Text = "Tek Yönlü";
+            singleDirection.UseVisualStyleBackColor = true;
+            // 
             // panel2
             // 
             panel2.BackColor = Color.White;
+            panel2.Controls.Add(threeSensor);
+            panel2.Controls.Add(bidirectional);
+            panel2.Controls.Add(singleDirection);
             panel2.Controls.Add(imageButtonConnection);
             panel2.Dock = DockStyle.Left;
             panel2.Location = new Point(0, 98);
@@ -304,11 +327,21 @@
             // 
             // imageButtonConnection
             // 
-            imageButtonConnection.Image = Properties.Resources.Connection;
-            imageButtonConnection.Location = new Point(1, 426);
+            imageButtonConnection.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            imageButtonConnection.BassBlue = Color.FromArgb(29, 77, 109);
+            imageButtonConnection.BassBlueHover = Color.FromArgb(40, 96, 133);
+            imageButtonConnection.Connected = false;
+            imageButtonConnection.CornerRadius = 12;
+            imageButtonConnection.Cursor = Cursors.Hand;
+            imageButtonConnection.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold);
+            imageButtonConnection.Location = new Point(20, 571);
             imageButtonConnection.Name = "imageButtonConnection";
-            imageButtonConnection.Size = new Size(249, 287);
-            imageButtonConnection.SizeMode = PictureBoxSizeMode.AutoSize;
+            imageButtonConnection.OffDot = Color.FromArgb(239, 83, 80);
+            imageButtonConnection.OkBorder = Color.FromArgb(46, 160, 90);
+            imageButtonConnection.OkFill = Color.FromArgb(232, 246, 237);
+            imageButtonConnection.OkFillHover = Color.FromArgb(220, 240, 227);
+            imageButtonConnection.OkText = Color.FromArgb(22, 101, 52);
+            imageButtonConnection.Size = new Size(216, 72);
             imageButtonConnection.TabIndex = 159;
             imageButtonConnection.TabStop = false;
             imageButtonConnection.Click += imageButtonConnection_Click;
@@ -324,8 +357,8 @@
             valuePanel.BackColor = Color.FromArgb(243, 243, 243);
             valuePanel.Controls.Add(imageSaveFileButton);
             valuePanel.Controls.Add(imageSendButton);
-            valuePanel.Controls.Add(label26);
             valuePanel.Controls.Add(imageCalibrationButton);
+            valuePanel.Controls.Add(label26);
             valuePanel.Controls.Add(velocityvalueBox16);
             valuePanel.Controls.Add(velocityvalueBox11);
             valuePanel.Controls.Add(velocityvalueBox17);
@@ -404,27 +437,42 @@
             // 
             // imageSaveFileButton
             // 
-            imageSaveFileButton.Image = Properties.Resources.save_file;
+            imageSaveFileButton.Cursor = Cursors.Hand;
+            imageSaveFileButton.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+            imageSaveFileButton.Glyph = '\uE74E';
             imageSaveFileButton.Location = new Point(733, 232);
             imageSaveFileButton.Name = "imageSaveFileButton";
-            imageSaveFileButton.Size = new Size(161, 55);
+            imageSaveFileButton.Size = new Size(207, 55);
             imageSaveFileButton.TabIndex = 162;
             imageSaveFileButton.TabStop = false;
+            imageSaveFileButton.Text = "Dosyayı Kaydet";
             imageSaveFileButton.Click += imageSaveFileButton_Click;
-            imageSaveFileButton.MouseEnter += imageSaveFileButton_MouseEnter;
-            imageSaveFileButton.MouseLeave += imageSaveFileButton_MouseLeave;
             // 
             // imageSendButton
             // 
-            imageSendButton.Image = Properties.Resources.send_parameter;
-            imageSendButton.Location = new Point(356, 232);
+            imageSendButton.Cursor = Cursors.Hand;
+            imageSendButton.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+            imageSendButton.Glyph = '\uE9E9';
+            imageSendButton.Location = new Point(336, 232);
             imageSendButton.Name = "imageSendButton";
-            imageSendButton.Size = new Size(247, 55);
+            imageSendButton.Size = new Size(276, 55);
             imageSendButton.TabIndex = 161;
             imageSendButton.TabStop = false;
+            imageSendButton.Text = "Parametreleri Gönder";
             imageSendButton.Click += imageSendButton_Click;
-            imageSendButton.MouseEnter += imageSendButton_MouseEnter;
-            imageSendButton.MouseLeave += imageSendButton_MouseLeave;
+            // 
+            // imageCalibrationButton
+            // 
+            imageCalibrationButton.Cursor = Cursors.Hand;
+            imageCalibrationButton.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+            imageCalibrationButton.Glyph = '\uF272';
+            imageCalibrationButton.Location = new Point(50, 232);
+            imageCalibrationButton.Name = "imageCalibrationButton";
+            imageCalibrationButton.Size = new Size(165, 55);
+            imageCalibrationButton.TabIndex = 160;
+            imageCalibrationButton.TabStop = false;
+            imageCalibrationButton.Text = "Kalibre Et";
+            imageCalibrationButton.Click += imageCalibrationButton_Click;
             // 
             // label26
             // 
@@ -436,18 +484,6 @@
             label26.Size = new Size(72, 25);
             label26.TabIndex = 194;
             label26.Text = "Voltaj";
-            // 
-            // imageCalibrationButton
-            // 
-            imageCalibrationButton.Image = Properties.Resources.Calibrate;
-            imageCalibrationButton.Location = new Point(50, 232);
-            imageCalibrationButton.Name = "imageCalibrationButton";
-            imageCalibrationButton.Size = new Size(153, 55);
-            imageCalibrationButton.TabIndex = 160;
-            imageCalibrationButton.TabStop = false;
-            imageCalibrationButton.Click += imageCalibrationButton_Click;
-            imageCalibrationButton.MouseEnter += imageCalibrationButton_MouseEnter;
-            imageCalibrationButton.MouseLeave += imageCalibrationButton_MouseLeave;
             // 
             // velocityvalueBox16
             // 
@@ -1184,7 +1220,7 @@
             Controls.Add(panel1);
             Icon = (Icon)resources.GetObject("$this.Icon");
             MainMenuStrip = menuStrip1;
-            MaximumSize = new Size(1250, 800);
+            MinimumSize = new Size(1250, 800);
             Name = "ftmfCalibrasyon";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Bass Calibration";
@@ -1197,13 +1233,8 @@
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             panel2.ResumeLayout(false);
-            panel2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)imageButtonConnection).EndInit();
             valuePanel.ResumeLayout(false);
             valuePanel.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)imageSaveFileButton).EndInit();
-            ((System.ComponentModel.ISupportInitialize)imageSendButton).EndInit();
-            ((System.ComponentModel.ISupportInitialize)imageCalibrationButton).EndInit();
             ResumeLayout(false);
         }
 
@@ -1282,16 +1313,16 @@
         private Label label3;
         private Label label1;
         private Label count1;
-        private PictureBox imageButtonConnection;
+        private ConnectionButton imageButtonConnection;
         private Panel grapPanel;
         private Label label26;
-        private PictureBox imageSendButton;
-        private PictureBox imageCalibrationButton;
-        private PictureBox imageSaveFileButton;
+        private IconButton imageSendButton;
+        private IconButton imageCalibrationButton;
+        private IconButton imageSaveFileButton;
         private Guna.UI2.WinForms.Guna2ComboBox gasTypeCombo;
-        private RadioButton singleDirection;
-        private RadioButton bidirectional;
-        private RadioButton threeSensor;
+        private SegmentRadioButton singleDirection;
+        private SegmentRadioButton bidirectional;
+        private SegmentRadioButton threeSensor;
         private MenuStrip menuStrip1;
         private ToolStripMenuItem fileToolStripMenuItem;
         private ToolStripMenuItem menuFileNew;

@@ -153,7 +153,7 @@ namespace Bass_Calibration_App
             lblR2.Text = $"R² = {r2:F6}";
 
             UpdateChart(dpArr, kArr, _coeffs, degree);
-            SetDurum("Polinom fit tamamlandı.");
+            SetDurum("Polinom uydurma tamamlandı.");
         }
 
         // =============================================
@@ -226,7 +226,7 @@ namespace Bass_Calibration_App
             }
             if (_coeffs == null)
             {
-                MessageBox.Show("Önce 'Fit' butonuna basın.");
+                MessageBox.Show("Önce 'Polinom Uydur' butonuna basın.");
                 return;
             }
 

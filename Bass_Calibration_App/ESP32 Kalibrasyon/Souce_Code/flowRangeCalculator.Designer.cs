@@ -187,7 +187,7 @@ namespace Bass_Calibration_App
             lblMaxTitle.Name = "lblMaxTitle";
             lblMaxTitle.Size = new Size(65, 19);
             lblMaxTitle.TabIndex = 4;
-            lblMaxTitle.Text = "Max akış:";
+            lblMaxTitle.Text = "Maks. akış:";
             // 
             // lblMax
             // 
@@ -208,7 +208,7 @@ namespace Bass_Calibration_App
             lblVMaxTitle.Name = "lblVMaxTitle";
             lblVMaxTitle.Size = new Size(135, 19);
             lblVMaxTitle.TabIndex = 6;
-            lblVMaxTitle.Text = "Max hız (std. şartlar):";
+            lblVMaxTitle.Text = "Maks. hız (std. şartlar):";
             // 
             // lblVMax
             // 
