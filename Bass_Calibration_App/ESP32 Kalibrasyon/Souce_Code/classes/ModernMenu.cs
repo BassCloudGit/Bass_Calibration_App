@@ -24,6 +24,7 @@ namespace Bass_Calibration_App
             public const char Reset = '\uE72C';
             public const char Link = '\uE71B';
             public const char Calculator = '\uE8EF';
+            public const char Back = '\uE72B';
         }
 
         /// <summary>Menüye modern görünümü uygular ve verilen öğelere simge ekler.</summary>

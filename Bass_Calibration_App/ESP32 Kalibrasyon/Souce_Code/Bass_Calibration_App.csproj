@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="gases.json" />
+    <EmbeddedResource Include="Resources\wgaa_product.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -56,6 +57,12 @@
     <Compile Update="ftmfCalibrasyon.Stability.cs">
       <SubType>Code</SubType>
       <DependentUpon>ftmfCalibrasyon.cs</DependentUpon>
+    </Compile>
+    <Compile Update="WgaaDpForm.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="flowRangeCalculator.cs">
+      <SubType>Code</SubType>
     </Compile>
     <Compile Update="ftmfCalibrasyon.Certificate.cs">
       <SubType>Code</SubType>

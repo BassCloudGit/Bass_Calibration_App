@@ -646,7 +646,13 @@ namespace Bass_Calibration_App
             if (_menuStyled) return;
             _menuStyled = true;
 
+            // En başta: cihaz seçim ekranına dönüş
+            var menuBack = new ToolStripMenuItem("Cihaz Seçimi") { Name = "menuBack", ToolTipText = "Cihaz seçim ekranına dön" };
+            menuBack.Click += menuBack_Click;
+            menuStrip1.Items.Insert(0, menuBack);
+
             ModernMenu.Apply(menuStrip1,
+                (menuBack, ModernMenu.Glyph.Back),
                 (menuFileNew, ModernMenu.Glyph.NewFile),
                 (menuFileOpen, ModernMenu.Glyph.OpenFile),
                 (menuFileSave, ModernMenu.Glyph.Save),
@@ -2460,9 +2466,33 @@ namespace Bass_Calibration_App
             }
         }
 
+        /// <summary>"Cihaz Seçimi" ile kapatıldıysa uygulama kapanmaz, giriş ekranına dönülür.</summary>
+        public event EventHandler? BackToSelection;
+        private bool _backToSelection;
+
+        private void menuBack_Click(object? sender, EventArgs e)
+        {
+            if (MessageBox.Show("Cihaz seçim ekranına dönülecek.\nKaydedilmemiş kalibrasyon verileri silinir ve seri bağlantı kapatılır. Devam edilsin mi?",
+                    "Cihaz Seçimi", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            _backToSelection = true;
+            Close();
+        }
+
         private void ftmfCalibrasyonForm_FormClosed(object sender, FormClosedEventArgs e)
         {
-            Application.Exit();
+            if (!_backToSelection)
+            {
+                Application.Exit();
+                return;
+            }
+
+            // Giriş ekranına dönüş: bu ekrana ait bağlantıyı ve yardımcı pencereleri kapat
+            try { _serial?.Close(); } catch { }
+            _connForm?.Dispose();
+            _flowCalcForm?.Dispose();
+            BackToSelection?.Invoke(this, EventArgs.Empty);
         }
 
         // ==========================

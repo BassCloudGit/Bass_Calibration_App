@@ -203,7 +203,9 @@ namespace Bass_Calibration_App
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.Clear(Parent?.BackColor ?? Color.White);
+            var under = Parent?.BackColor ?? Color.White;
+            if (under.A < 255) under = Color.White;   // şeffaf kart üzerinde (ör. WGAA girdileri) siyah köşe oluşmasın
+            g.Clear(under);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 

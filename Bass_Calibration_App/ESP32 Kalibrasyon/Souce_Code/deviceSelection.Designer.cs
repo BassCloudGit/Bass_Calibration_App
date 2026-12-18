@@ -38,6 +38,7 @@
             subtitleLabel = new Label();
             ftmfCard = new DeviceCard();
             picoCard = new DeviceCard();
+            wgaaCard = new DeviceCard();
             footerLabel = new Label();
             headerPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
@@ -90,6 +91,7 @@
             contentPanel.Controls.Add(label1);
             contentPanel.Controls.Add(subtitleLabel);
             contentPanel.Controls.Add(ftmfCard);
+            contentPanel.Controls.Add(wgaaCard);
             contentPanel.Controls.Add(picoCard);
             contentPanel.Dock = DockStyle.Fill;
             contentPanel.Location = new Point(0, 76);
@@ -114,32 +116,44 @@
             subtitleLabel.Location = new Point(197, 80);
             subtitleLabel.Name = "subtitleLabel";
             subtitleLabel.Size = new Size(840, 28);
-            subtitleLabel.Text = "Kalibrasyonu yapılacak cihaz ailesini seçin";
+            subtitleLabel.Text = "Çalışmak istediğiniz cihaz ailesini seçin";
             subtitleLabel.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // ftmfCard
             // 
             ftmfCard.ActionText = "Kalibrasyona Başla";
             ftmfCard.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold);
-            ftmfCard.Location = new Point(237, 134);
+            ftmfCard.Location = new Point(77, 134);
             ftmfCard.Name = "ftmfCard";
             ftmfCard.Picture = (Image)resources.GetObject("ftmfPicture.Image");
-            ftmfCard.Size = new Size(360, 500);
+            ftmfCard.Size = new Size(340, 500);
             ftmfCard.Subtitle = "Termal kütlesel debimetreler";
             ftmfCard.TabIndex = 0;
             ftmfCard.Text = "CTMD · FTMF · FATS";
             ftmfCard.Click += ftmfButton_Click;
             // 
+            // wgaaCard
+            // 
+            wgaaCard.ActionText = "ΔP Hesapla";
+            wgaaCard.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold);
+            wgaaCard.Location = new Point(447, 134);
+            wgaaCard.Name = "wgaaCard";
+            wgaaCard.Size = new Size(340, 500);
+            wgaaCard.Subtitle = "Pitot tipi debimetreler · fark basınç hesabı";
+            wgaaCard.TabIndex = 1;
+            wgaaCard.Text = "WGAA";
+            wgaaCard.Click += wgaaCard_Click;
+            // 
             // picoCard
             // 
             picoCard.Available = false;
             picoCard.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold);
-            picoCard.Location = new Point(637, 134);
+            picoCard.Location = new Point(817, 134);
             picoCard.Name = "picoCard";
             picoCard.Picture = (Image)resources.GetObject("picoPicture.Image");
-            picoCard.Size = new Size(360, 500);
+            picoCard.Size = new Size(340, 500);
             picoCard.Subtitle = "Oval dişli debimetreler";
-            picoCard.TabIndex = 1;
+            picoCard.TabIndex = 2;
             picoCard.Text = "PICO";
             picoCard.UnavailableText = "Yakında";
             picoCard.Click += picoButton_Click;
@@ -187,6 +201,7 @@
         private Label subtitleLabel;
         private DeviceCard ftmfCard;
         private DeviceCard picoCard;
+        private DeviceCard wgaaCard;
         private Label footerLabel;
     }
 }
